@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"aplicar_piruette",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"aplicar_piruette",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

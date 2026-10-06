@@ -73,26 +73,26 @@ for (var i = 0; i < _n; i++) {
     var _hp_xscale = (_hp_w / _hp_base_w) * _frame_sc;
     var _mp_xscale = (_mp_w / _mp_base_w) * _frame_sc;
 
-    // 1. Fondo (sprHealthBar frame 1)
+    //Fondo (sprHealthBar frame 1)
     draw_sprite_ext(sprHealthBar, 1, _frame_x, _frame_y, _frame_sc, _frame_sc, 0, c_white, 1);
 
-    // 2. Relleno HP — solo se modifica la escala X
+    //Relleno HP
     if (_hp_pct > 0) {
         draw_sprite_ext(sprHealthBarFullHP, 0,
-            _fill_x + 30, _fill_y + 50,
+            _fill_x + 148, _fill_y + 51,
             _hp_xscale, _frame_sc,
             0, _hud_color, 1);
     }
 
-    // 3. Relleno MP — solo se modifica la escala X
+    //Relleno MP
     if (_mp_pct > 0) {
         draw_sprite_ext(sprHealthBarFullMP, 0,
-            _fill_x + 30, _fill_y + 50,
-            _mp_xscale, _frame_sc,
+            _fill_x + 170, _fill_y + 102,
+            _mp_xscale - 0.5, _frame_sc,
             0, c_white, 1);
     }
 
-    // 4. Marco (sprHealthBar frame 2)
+    // Marco (sprHealthBar frame 2)
     draw_sprite_ext(sprHealthBar, 2, _frame_x, _frame_y, _frame_sc, _frame_sc, 0, c_white, 1);
 }
 

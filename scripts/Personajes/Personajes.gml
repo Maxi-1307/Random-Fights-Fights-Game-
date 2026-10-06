@@ -49,7 +49,7 @@ function obtener_datos_personaje(_id) {
                 color_prueba: c_orange,
                 spd: 4,
                 max_hp: 100,
-                offset_flecha_x: 0,
+                offset_flecha_x: 8,
                 offset_flecha_y: -49,
                 sfx_ataque: [sfxSwing],
                 habilidad_tipo:     HABILIDAD.NINGUNA,

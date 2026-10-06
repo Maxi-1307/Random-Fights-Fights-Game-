@@ -33,7 +33,7 @@
   ],
   "name":"sprRalseiCast",
   "nineSlice":null,
-  "origin":7,
+  "origin":9,
   "parent":{
     "name":"Ralsei",
     "path":"folders/Sprites/Ralsei.yy",
@@ -115,7 +115,7 @@
     ],
     "visibleRange":null,
     "volume":1.0,
-    "xorigin":39,
+    "xorigin":27,
     "yorigin":47,
   },
   "swatchColours":null,

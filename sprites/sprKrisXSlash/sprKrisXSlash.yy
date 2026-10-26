@@ -1,9 +1,9 @@
 {
   "$GMSprite":"v2",
   "%Name":"sprKrisXSlash",
-  "bboxMode":0,
-  "bbox_bottom":49,
-  "bbox_left":1,
+  "bboxMode":2,
+  "bbox_bottom":42,
+  "bbox_left":5,
   "bbox_right":45,
   "bbox_top":0,
   "collisionKind":1,

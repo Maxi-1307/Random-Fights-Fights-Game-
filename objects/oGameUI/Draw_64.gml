@@ -40,10 +40,6 @@ for (var i = 0; i < _n - 1; i++) {
 var _hp_base_w = sprite_get_width(sprHealthBarFullHP);
 var _mp_base_w = sprite_get_width(sprHealthBarFullMP);
 
-// Márgenes del nine slice (left + right) para calcular el ancho mínimo
-var _hp_min_w = 21 + 18;
-var _mp_min_w = 21 + 15;
-
 for (var i = 0; i < _n; i++) {
     if (i >= 4) break;
 
@@ -65,30 +61,38 @@ for (var i = 0; i < _n; i++) {
 
     var _hud_color = obtener_datos_personaje(_ent.character_id).color_prueba;
 
-    // Ancho actual en píxeles del sprite original
-    var _hp_w = max(_hp_min_w, round(_hp_base_w * _hp_pct));
-    var _mp_w = max(_mp_min_w, round(_mp_base_w * _mp_pct));
-
-    // Escala X resultante (con la escala base ya aplicada)
-    var _hp_xscale = (_hp_w / _hp_base_w) * _frame_sc;
-    var _mp_xscale = (_mp_w / _mp_base_w) * _frame_sc;
-
-    //Fondo (sprHealthBar frame 1)
+    // Fondo (sprHealthBar frame 1)
     draw_sprite_ext(sprHealthBar, 1, _frame_x, _frame_y, _frame_sc, _frame_sc, 0, c_white, 1);
 
-    //Relleno HP
+    // Relleno HP
     if (_hp_pct > 0) {
+        // Calculamos la escala
+        var _hp_xscale = _hp_pct * _frame_sc;
+        
+        // Calculamos la diferencia de ancho para anclar el sprite al borde izquierdo.
+        // Si el sprite se encoge, debemos moverlo hacia la derecha para que la izquierda no se mueva.
+        // 148 es el offset original que tenías + (_hp_base_w * _frame_sc - _hp_base_w * _hp_xscale) para compensar el centro.
+        // PERO como usas Nine Slice, GameMaker maneja los bordes automáticamente. 
+        // La mejor forma de anclar en 9-slice es escalar y empujar la X.
+        
+        var _hp_offset_x = (148 + _hp_base_w - (_hp_base_w * _hp_pct)) / 2; 
+        // Nota: 148 era tu offset original, ajusta si es necesario.
+        
         draw_sprite_ext(sprHealthBarFullHP, 0,
-            _fill_x + 148, _fill_y + 51,
+            _fill_x + _hp_offset_x, _fill_y + 51,
             _hp_xscale, _frame_sc,
             0, _hud_color, 1);
     }
 
-    //Relleno MP
+    // Relleno MP
     if (_mp_pct > 0) {
+        var _mp_xscale = (_mp_pct * _frame_sc) - 0.5; // Restamos 0.5 por tu ajuste
+        
+        var _mp_offset_x = (170 + _mp_base_w - (_mp_base_w * _mp_pct)) / 2;
+        
         draw_sprite_ext(sprHealthBarFullMP, 0,
-            _fill_x + 170, _fill_y + 102,
-            _mp_xscale - 0.5, _frame_sc,
+            _fill_x + _mp_offset_x, _fill_y + 102,
+            _mp_xscale, _frame_sc,
             0, c_white, 1);
     }
 

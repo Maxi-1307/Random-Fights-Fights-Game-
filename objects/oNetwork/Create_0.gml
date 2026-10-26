@@ -1,7 +1,3 @@
-// =========================================================================
-// oNetwork - Create
-// =========================================================================
-
 port = 6510;
 ip = "127.0.0.1";
 
@@ -16,20 +12,15 @@ sync_timer = 0;
 shield_sync_timer = 0;
 host_desconectado = false;
 
-// -------------------------------------------------------------------------
-// ENVIAR ATAQUE (paquete 3)
-// -------------------------------------------------------------------------
 function enviar_ataque(_slot, _char_id, _combo, _target_slot, _dir) {
     var buff = buffer_create(6, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8, 3);
     buffer_write(buff, buffer_u8, _slot);
     buffer_write(buff, buffer_u8, _char_id);
     buffer_write(buff, buffer_u8, _combo);
     buffer_write(buff, buffer_u8, _target_slot);
     buffer_write(buff, buffer_s8, _dir);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
@@ -37,17 +28,12 @@ function enviar_ataque(_slot, _char_id, _combo, _target_slot, _dir) {
     } else if (socket >= 0) {
         network_send_packet(socket, buff, buffer_tell(buff));
     }
-
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR PROYECTIL (paquete 5)
-// -------------------------------------------------------------------------
 enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id) {
     var _buffer = buffer_create(18, buffer_fixed, 1);
     buffer_seek(_buffer, buffer_seek_start, 0);
-
     buffer_write(_buffer, buffer_u8,  5);
     buffer_write(_buffer, buffer_f32, _x);
     buffer_write(_buffer, buffer_f32, _y);
@@ -56,7 +42,6 @@ enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id) {
     buffer_write(_buffer, buffer_u16, _dmg);
     buffer_write(_buffer, buffer_u8,  _slot);
     buffer_write(_buffer, buffer_u8,  _char_id);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), _buffer, buffer_tell(_buffer));
@@ -64,23 +49,22 @@ enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id) {
     } else if (socket >= 0) {
         network_send_packet(socket, _buffer, buffer_tell(_buffer));
     }
-
     buffer_delete(_buffer);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR HABILIDAD (paquete 11)
-// -------------------------------------------------------------------------
 enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir) {
-    var buff = buffer_create(12, buffer_fixed, 1);
+    var buff = buffer_create(13, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  11);
     buffer_write(buff, buffer_u8,  _slot);
     buffer_write(buff, buffer_u8,  _char_id);
     buffer_write(buff, buffer_f32, _spawn_x);
     buffer_write(buff, buffer_f32, _spawn_y);
     buffer_write(buff, buffer_s8,  _dir);
+    
+    var _es_esc = 0;
+    if (instance_exists(oPlayer) && oPlayer.escudo_activo) _es_esc = 1;
+    buffer_write(buff, buffer_u8, _es_esc); 
 
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
@@ -89,101 +73,71 @@ enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir) {
     } else if (socket >= 0) {
         network_send_packet(socket, buff, buffer_tell(buff));
     }
-
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR SYNC SHIELD HP (paquete 12)
-// -------------------------------------------------------------------------
 enviar_sync_shield = function(_x, _y, _hp) {
     var buff = buffer_create(11, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  12);
     buffer_write(buff, buffer_f32, _x);
     buffer_write(buff, buffer_f32, _y);
     buffer_write(buff, buffer_u16, _hp);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
         }
     }
-
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR DESTRUIR ESCUDO (paquete 13)
-// -------------------------------------------------------------------------
 enviar_destruir_escudo = function(_x, _y) {
     var buff = buffer_create(9, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  13);
     buffer_write(buff, buffer_f32, _x);
     buffer_write(buff, buffer_f32, _y);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
         }
     }
-
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR HIT SHIELD (paquete 14) — cliente → host
-// -------------------------------------------------------------------------
 enviar_hit_shield = function(_x, _y, _dmg) {
     if (socket < 0) exit;
-
     var buff = buffer_create(11, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  14);
     buffer_write(buff, buffer_f32, _x);
     buffer_write(buff, buffer_f32, _y);
     buffer_write(buff, buffer_u16, _dmg);
-
     network_send_packet(socket, buff, buffer_tell(buff));
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR SHIELD FLASH (paquete 15) — host → todos
-// -------------------------------------------------------------------------
 enviar_shield_flash = function(_x, _y) {
     var buff = buffer_create(9, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  15);
     buffer_write(buff, buffer_f32, _x);
     buffer_write(buff, buffer_f32, _y);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
         }
     }
-
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR GRAZE (paquete 16)
-// -------------------------------------------------------------------------
 enviar_graze = function(_slot, _x, _y) {
     var buff = buffer_create(10, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  16);
     buffer_write(buff, buffer_u8,  _slot);
     buffer_write(buff, buffer_f32, _x);
     buffer_write(buff, buffer_f32, _y);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
@@ -191,17 +145,12 @@ enviar_graze = function(_slot, _x, _y) {
     } else if (socket >= 0) {
         network_send_packet(socket, buff, buffer_tell(buff));
     }
-
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// ENVIAR HABILIDAD MÁGICA (paquete 17)
-// -------------------------------------------------------------------------
 enviar_habilidad_magica = function(_slot, _tipo, _x, _y, _hp, _mp, _es_inicio, _curado) {
-    var buff = buffer_create(18, buffer_fixed, 1);
+    var buff = buffer_create(22, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  17);
     buffer_write(buff, buffer_u8,  _slot);
     buffer_write(buff, buffer_u8,  _tipo);
@@ -211,6 +160,14 @@ enviar_habilidad_magica = function(_slot, _tipo, _x, _y, _hp, _mp, _es_inicio, _
     buffer_write(buff, buffer_u16, _mp);
     buffer_write(buff, buffer_u8,  _es_inicio);
     buffer_write(buff, buffer_u16, _curado);
+    
+    if (instance_exists(oPlayer)) {
+        buffer_write(buff, buffer_u16, oPlayer.sprite_index);
+        buffer_write(buff, buffer_u16, oPlayer.image_index);
+    } else {
+        buffer_write(buff, buffer_u16, 0);
+        buffer_write(buff, buffer_u16, 0);
+    }
 
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
@@ -219,145 +176,89 @@ enviar_habilidad_magica = function(_slot, _tipo, _x, _y, _hp, _mp, _es_inicio, _
     } else if (socket >= 0) {
         network_send_packet(socket, buff, buffer_tell(buff));
     }
-
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// AVISAR MUERTE (paquete 9)
-// -------------------------------------------------------------------------
 avisar_muerte = function(_slot) {
     if (socket < 0) exit;
-
     var buff = buffer_create(2, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8, 9);
     buffer_write(buff, buffer_u8, _slot);
-
     network_send_packet(socket, buff, buffer_tell(buff));
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// INICIAR MUERTE (paquete 7)
-// -------------------------------------------------------------------------
 iniciar_muerte = function(_slot) {
     if (server_socket < 0) exit;
-
     with (oPlayer) {
         if (player_index == _slot && !estado_muerte) {
-            vidas--;
-            hp = 0;
-            if (vidas > 0) {
-                estado_muerte = true;
-                respawn_timer = 180;
-                visible       = false;
-                h_speed       = 0;
-                v_speed       = 0;
-                h_speed_push  = 0;
-            } else {
-                estado_muerte = true;
-                visible       = false;
-            }
+            vidas--; hp = 0;
+            if (vidas > 0) { estado_muerte = true; respawn_timer = 180; visible = false; h_speed = 0; v_speed = 0; h_speed_push = 0; }
+            else { estado_muerte = true; visible = false; }
         }
     }
     with (oRival) {
         if (player_index == _slot && !estado_muerte) {
-            vidas--;
-            hp = 0;
-            if (vidas > 0) {
-                estado_muerte = true;
-                respawn_timer = 180;
-                visible       = false;
-                h_speed_push  = 0;
-            } else {
-                estado_muerte = true;
-                visible       = false;
-            }
+            vidas--; hp = 0;
+            if (vidas > 0) { estado_muerte = true; respawn_timer = 180; visible = false; h_speed_push = 0; }
+            else { estado_muerte = true; visible = false; }
         }
     }
-
     var buff = buffer_create(2, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8, 7);
     buffer_write(buff, buffer_u8, _slot);
-
     for (var i = 0; i < ds_list_size(client_sockets); i++) {
         network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
     }
     buffer_delete(buff);
 }
 
-// -------------------------------------------------------------------------
-// RESPAWN (paquete 8)
-// -------------------------------------------------------------------------
 respawnar_jugador = function(_slot, _char_id) {
     if (server_socket < 0) exit;
-
     var _spawn_x = room_width  / 2;
     var _spawn_y = room_height / 2;
-
     if (instance_exists(oRespawnTrigger)) {
         var _trig = instance_find(oRespawnTrigger, 0);
-        _spawn_x = _trig.x;
-        _spawn_y = _trig.y;
+        _spawn_x = _trig.x; _spawn_y = _trig.y;
     }
-
     with (oPlayer) {
         if (player_index == _slot) {
-            x = _spawn_x;
-            y = _spawn_y;
-            hp = max_hp;
-            mp = 0;
-            estado_muerte = false;
-            invuln_timer  = 60;
-            visible       = true;
-            sprite_index  = datos_personaje.sprite_idle;
-            mask_index    = datos_personaje.sprite_idle;
-            image_index   = 0;
-            h_speed       = 0;
-            v_speed       = 0;
-            h_speed_push  = 0;
+            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 0;
+            estado_muerte = false; invuln_timer = 60; visible = true;
+            sprite_index = datos_personaje.sprite_idle;
+            mask_index = datos_personaje.sprite_idle;
+            image_index = 0; h_speed = 0; v_speed = 0; h_speed_push = 0;
+            state = ESTADO.NORMAL;
+            grav = 0.4;
         }
     }
-
     with (oRival) {
         if (player_index == _slot) {
-            x = _spawn_x;
-            y = _spawn_y;
-            hp = max_hp;
-            mp = 0;
-            estado_muerte = false;
-            invuln_timer  = 60;
-            visible       = true;
-            h_speed_push  = 0;
+            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 0;
+            estado_muerte = false; invuln_timer = 60; visible = true; h_speed_push = 0;
+            state = ESTADO_RIVAL.NORMAL;
         }
     }
-
     var buff = buffer_create(11, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8,  8);
     buffer_write(buff, buffer_u8,  _slot);
     buffer_write(buff, buffer_f32, _spawn_x);
     buffer_write(buff, buffer_f32, _spawn_y);
-
     for (var i = 0; i < ds_list_size(client_sockets); i++) {
         network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
     }
     buffer_delete(buff);
 }
-// -------------------------------------------------------------------------
-// ENVIAR PARÁLISIS (paquete 18)
-// -------------------------------------------------------------------------
+
 enviar_paralisis = function(_slot, _duracion) {
     var buff = buffer_create(4, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8,  18);
     buffer_write(buff, buffer_u8,  _slot);
     buffer_write(buff, buffer_u16, _duracion);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
@@ -365,20 +266,15 @@ enviar_paralisis = function(_slot, _duracion) {
     } else if (socket >= 0) {
         network_send_packet(socket, buff, buffer_tell(buff));
     }
-
     buffer_delete(buff);
 }
-// -------------------------------------------------------------------------
-// ENVIAR PIRUETTE (paquete 19)
-// -------------------------------------------------------------------------
+
 enviar_piruette = function(_slot, _efecto) {
     var buff = buffer_create(3, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8, 19);
     buffer_write(buff, buffer_u8, _slot);
     buffer_write(buff, buffer_u8, _efecto);
-
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
@@ -386,21 +282,224 @@ enviar_piruette = function(_slot, _efecto) {
     } else if (socket >= 0) {
         network_send_packet(socket, buff, buffer_tell(buff));
     }
-
     buffer_delete(buff);
 }
-// -------------------------------------------------------------------------
-// ENVIAR SOLICITUD DE PIRUETTE (paquete 20, cliente → host)
-// -------------------------------------------------------------------------
+
 enviar_piruette_solicitud = function(_slot) {
     if (socket < 0) exit;
-
     var buff = buffer_create(2, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-
     buffer_write(buff, buffer_u8, 20);
     buffer_write(buff, buffer_u8, _slot);
-
     network_send_packet(socket, buff, buffer_tell(buff));
+    buffer_delete(buff);
+}
+
+enviar_dash = function(_slot, _xscale, _duracion) {
+    var buff = buffer_create(5, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 21);
+    buffer_write(buff, buffer_u8, _slot);
+    buffer_write(buff, buffer_s8, _xscale);
+    buffer_write(buff, buffer_u8, _duracion);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_hide = function(_slot, _activo) {
+    var buff = buffer_create(3, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 22);
+    buffer_write(buff, buffer_u8, _slot);
+    buffer_write(buff, buffer_u8, _activo);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_susie_agarre = function(_slot_susie, _slot_target, _dir) {
+    var buff = buffer_create(4, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 23);
+    buffer_write(buff, buffer_u8, _slot_susie);
+    buffer_write(buff, buffer_u8, _slot_target);
+    buffer_write(buff, buffer_s8, _dir);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_susie_lanzamiento = function(_slot_target, _dir, _distancia) {
+    var buff = buffer_create(6, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 24);
+    buffer_write(buff, buffer_u8, _slot_target);
+    buffer_write(buff, buffer_s8, _dir);
+    buffer_write(buff, buffer_u16, _distancia);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_aereo = function(_slot, _estado) {
+    var buff = buffer_create(3, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 26);
+    buffer_write(buff, buffer_u8, _slot);
+    buffer_write(buff, buffer_u8, _estado);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_susie_fin = function(_slot_susie) {
+    var buff = buffer_create(2, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 27);
+    buffer_write(buff, buffer_u8, _slot_susie);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_dano_directo = function(_slot_target, _dano, _dir, _fuerza) {
+    if (socket < 0) exit;
+    var buff = buffer_create(8, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8,  28);
+    buffer_write(buff, buffer_u8,  _slot_target);
+    buffer_write(buff, buffer_u16, _dano);
+    buffer_write(buff, buffer_s8,  _dir);
+    buffer_write(buff, buffer_u16, _fuerza);
+    network_send_packet(socket, buff, buffer_tell(buff));
+    buffer_delete(buff);
+}
+
+enviar_omega_flowery = function(_slot, _fase, _x, _y) {
+    var buff = buffer_create(11, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8,  30);
+    buffer_write(buff, buffer_u8,  _slot);
+    buffer_write(buff, buffer_u8,  _fase);
+    buffer_write(buff, buffer_f32, _x);
+    buffer_write(buff, buffer_f32, _y);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_omega_deflect = function(_slot) {
+    var buff = buffer_create(2, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 31);
+    buffer_write(buff, buffer_u8, _slot);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_hurt = function(_slot) {
+    var buff = buffer_create(2, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 32);
+    buffer_write(buff, buffer_u8, _slot);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_sprite = function(_slot, _sprite, _index, _xscale) {
+    var buff = buffer_create(10, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 33);
+    buffer_write(buff, buffer_u8, _slot);
+    buffer_write(buff, buffer_u16, _sprite);
+    buffer_write(buff, buffer_u16, _index);
+    buffer_write(buff, buffer_s8, _xscale);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+}
+
+enviar_plataforma_sync = function(_plat_index, _y) {
+    var buff = buffer_create(6, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8,  34);
+    buffer_write(buff, buffer_u8,  _plat_index);
+    buffer_write(buff, buffer_f32, _y);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    }
+    buffer_delete(buff);
+}
+
+enviar_quemadura = function(_slot, _dano, _duracion, _frecuencia) {
+    var buff = buffer_create(8, buffer_fixed, 1); // <--- 8 bytes, no 7
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 35);
+    buffer_write(buff, buffer_u8, _slot);
+    buffer_write(buff, buffer_u16, _dano);
+    buffer_write(buff, buffer_u16, _duracion);
+    buffer_write(buff, buffer_u16, _frecuencia);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
     buffer_delete(buff);
 }

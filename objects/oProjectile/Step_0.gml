@@ -37,6 +37,12 @@ if (instance_exists(_rival) && _rival != owner_inst) {
     instance_destroy();
     exit;
 }
+var _lampara = instance_place(x, y, oTvLight);
+if (instance_exists(_lampara)) {
+    var _dir = sign(dir); 
+    _lampara.swing_vel += _dir * _lampara.swing_empuje;
+    instance_destroy(); // El proyectil se destruye
+}
 
 // Impacto en oPlayer
 var _player = instance_place(x, y, oPlayer);

@@ -6,5 +6,3 @@ alpha = 1;
 vida  = 40;
 spd_y = -0.8;
 depth = -8500;
-
-audio_play_sound(sfxHeal,1,false);

@@ -6,7 +6,6 @@ if (server_socket >= 0 || socket >= 0) {
     show_debug_message("Ya estás en una sesión activa.");
     exit;
 }
-
 socket = network_create_socket(network_socket_tcp);
 var connect = network_connect(socket, ip, port);
 

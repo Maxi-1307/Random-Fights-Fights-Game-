@@ -1,7 +1,3 @@
-// =========================================================================
-// oRival - Draw
-// =========================================================================
-
 if (estado_muerte) exit;
 
 var _hud_color = datos_personaje.color_prueba;
@@ -12,30 +8,104 @@ var _off_y = variable_struct_exists(datos_personaje, "offset_flecha_y") ? datos_
 var _flecha_x = x + (_off_x * image_xscale);
 var _flecha_y = y + _off_y + (sin(current_time / 250) * 1.5);
 
-if (flash_timer > 0 && (flash_timer div 3) mod 2 == 0) {
+if (state == ESTADO_RIVAL.OMEGA_POWERUP
+    || state == ESTADO_RIVAL.OMEGA_JARONA
+    || state == ESTADO_RIVAL.OMEGA_DEFLECT) {
+
+    var _spr_base = -1;
+    var _spr_ovl  = -1;
+
+    if (state == ESTADO_RIVAL.OMEGA_POWERUP) {
+        _spr_base = datos_personaje.omega_spr_powerup;
+        _spr_ovl  = datos_personaje.omega_ovl_powerup;
+    } else if (state == ESTADO_RIVAL.OMEGA_JARONA) {
+        _spr_base = datos_personaje.omega_spr_jarona;
+        _spr_ovl  = datos_personaje.omega_ovl_jarona;
+    } else {
+        _spr_base = datos_personaje.omega_spr_deflect;
+        _spr_ovl  = datos_personaje.omega_ovl_deflect;
+    }
+
+    var _alpha_max = datos_personaje.omega_trail_alpha_max;
+    var _hue_vel   = datos_personaje.omega_hue_velocidad;
+
+    for (var _i = omega_trail_count - 1; _i >= 0; _i--) {
+        var _a = _alpha_max * (1 - (_i / omega_trail_count));
+        if (_a <= 0.02) continue;
+
+        var _hue = ((current_time / _hue_vel) + (_i * 25)) mod 255;
+        var _col = make_colour_hsv(_hue, 255, 255);
+
+        draw_sprite_ext(_spr_base, 0, omega_trail_x[_i], omega_trail_y[_i],
+                        image_xscale, image_yscale, 0, c_white, _a);
+        draw_sprite_ext(_spr_ovl, 0, omega_trail_x[_i], omega_trail_y[_i],
+                        image_xscale, image_yscale, 0, _col, _a);
+    }
+
+    var _hue_main = (current_time / _hue_vel) mod 255;
+    var _col_main = make_colour_hsv(_hue_main, 255, 255);
+
+    draw_sprite_ext(_spr_ovl, image_index, x, y, image_xscale, image_yscale, 0, _col_main, 1);
     gpu_set_fog(true, c_white, 0, 1);
-    draw_self();
+    draw_sprite_ext(_spr_base, image_index, x, y, image_xscale, image_yscale, 0, c_white, 1);
     gpu_set_fog(false, c_white, 0, 1);
-} else {
-    draw_self();
+}
+else {
+    var _frame_fijo = image_index; 
+    var _spr_fijo   = sprite_index; 
+    
+    // BORDE BLANCO MAGIA
+    if (variable_instance_exists(id, "magia_activa_timer") && magia_activa_timer > 0) {
+        gpu_set_fog(true, c_white, 0, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x - 2, y, image_xscale, image_yscale, 0, c_white, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x + 2, y, image_xscale, image_yscale, 0, c_white, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x, y - 2, image_xscale, image_yscale, 0, c_white, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x, y + 2, image_xscale, image_yscale, 0, c_white, 1);
+        gpu_set_fog(false, c_white, 0, 1);
+    }
+    
+    // BORDE DE COLOR (Habilidad V)
+    if (variable_instance_exists(id, "habilidad_v_activa") && habilidad_v_activa) {
+        var _col_borde = datos_personaje.color_prueba;
+        gpu_set_fog(true, _col_borde, 0, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x - 2, y, image_xscale, image_yscale, 0, _col_borde, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x + 2, y, image_xscale, image_yscale, 0, _col_borde, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x, y - 2, image_xscale, image_yscale, 0, _col_borde, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x, y + 2, image_xscale, image_yscale, 0, _col_borde, 1);
+        gpu_set_fog(false, c_white, 0, 1);
+    }
+    
+    // TRAIL MULTICOLOR DE FLOWERY
+     if (state == ESTADO_RIVAL.HABILIDAD && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH && flowery_fase == 1) {
+        for (var _i = array_length(flowery_trail_x) - 1; _i >= 0; _i--) {
+            var _alpha = 1 - (_i / array_length(flowery_trail_x));
+            var _col = make_colour_hsv((current_time / 5 + _i * 20) mod 255, 255, 255);
+            draw_sprite_ext(datos_personaje.habilidad_anim, 0, flowery_trail_x[_i], flowery_trail_y[_i], image_xscale, image_yscale, 0, _col, _alpha * 0.6);
+        }
+    }
+    
+    // SPRITE NORMAL
+    if (flash_timer > 0 && (flash_timer div 3) mod 2 == 0) {
+        gpu_set_fog(true, c_white, 0, 1);
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x, y, image_xscale, image_yscale, 0, c_white, 1);
+        gpu_set_fog(false, c_white, 0, 1);
+    } else {
+        draw_sprite_ext(_spr_fijo, _frame_fijo, x, y, image_xscale, image_yscale, 0, c_white, 1);
+    }
 }
 
 var _heart_index = clamp(3 - vidas, 0, 2);
-
 draw_sprite_ext(sprPlayerArrow, _heart_index, _flecha_x, _flecha_y, 0.6, 0.6, 0, _hud_color, 1);
 
 draw_set_halign(fa_center);
 draw_set_valign(fa_bottom);
 draw_set_color(c_black);
 draw_set_font(NumericFont);
-
-var _texto_p = "P" + string(player_index);
-draw_text_transformed(_flecha_x + 1, _flecha_y - 6, _texto_p, 0.2, 0.2, 0);
+draw_text_transformed(_flecha_x + 1, _flecha_y - 6, "P" + string(player_index), 0.2, 0.2, 0);
 
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 
-// Barra de HP sobre el rival
 var _bar_w = 32;
 var _bar_h = 4;
 var _bar_x = x - (_bar_w / 2);
@@ -44,6 +114,4 @@ var _bar_y = y - 35;
 draw_rectangle_color(_bar_x, _bar_y, _bar_x + _bar_w, _bar_y + _bar_h, c_black, c_black, c_black, c_black, false);
 
 var _hp_percent = max(0, hp / max_hp);
-var _color_bar = c_lime;
-
-draw_rectangle_color(_bar_x, _bar_y, _bar_x + (_bar_w * _hp_percent), _bar_y + _bar_h, _color_bar, _color_bar, c_green, c_green, false);
+draw_rectangle_color(_bar_x, _bar_y, _bar_x + (_bar_w * _hp_percent), _bar_y + _bar_h, c_lime, c_lime, c_green, c_green, false);

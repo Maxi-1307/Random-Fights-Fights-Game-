@@ -1,12 +1,24 @@
+// ==========================================
+// oRival - CREATE
+// ==========================================
 character_id = PERSONAJE.SUSIE;
 player_slot  = 2;
 net_id       = -1;
 
 datos_personaje = obtener_datos_personaje(character_id);
 
+// --- VARIABLES QUE FALTABAN ---
+max_hp = datos_personaje.max_hp;
+hp = max_hp;
+mp = 0;
+max_mp = 100;
+// -----------------------------
+
 x_prev = x;
 y_prev = y;
 player_index = 2;
+
+// ... (el resto de tu código)
 
 enum ESTADO_RIVAL {
     NORMAL, ATACANDO, REGENERANDO, HABILIDAD, HIDE, OMEGA_POWERUP, OMEGA_JARONA, OMEGA_DEFLECT
@@ -19,11 +31,6 @@ ataque_por_red = false;
 
 atk = 0;
 def = 0;
-
-max_hp = datos_personaje.max_hp;
-hp = max_hp;
-max_mp = 100;
-mp = 0;
 
 flash_timer  = 0;
 h_speed_push = 0;

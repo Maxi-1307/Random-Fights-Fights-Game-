@@ -2,8 +2,8 @@
   "$GMSound":"v2",
   "%Name":"sndRudeBuster",
   "audioGroupId":{
-    "name":"audiogroup_default",
-    "path":"audiogroups/audiogroup_default",
+    "name":"VolumenGeneral",
+    "path":"audiogroups/VolumenGeneral",
   },
   "bitDepth":1,
   "channelFormat":0,
@@ -14,8 +14,8 @@
   "exportDir":"",
   "name":"sndRudeBuster",
   "parent":{
-    "name":"Sfx",
-    "path":"folders/Sounds/Sfx.yy",
+    "name":"Music",
+    "path":"folders/Sounds/Music.yy",
   },
   "preload":false,
   "resourceType":"GMSound",

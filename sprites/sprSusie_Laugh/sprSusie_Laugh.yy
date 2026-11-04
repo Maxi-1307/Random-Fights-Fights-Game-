@@ -14,7 +14,16 @@
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"942edcef-7d0a-4e87-a073-3b93560a8813","name":"942edcef-7d0a-4e87-a073-3b93560a8813","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"7720565c-ff2a-40a3-bf65-b40cc456c776","name":"7720565c-ff2a-40a3-bf65-b40cc456c776","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"025bb429-c186-498b-a5b0-076f062db8bd","name":"025bb429-c186-498b-a5b0-076f062db8bd","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"2049671c-4333-464e-ada2-fe1569a870e0","name":"2049671c-4333-464e-ada2-fe1569a870e0","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"a9a06e09-be98-4cb6-ab74-0fc7190492c1","name":"a9a06e09-be98-4cb6-ab74-0fc7190492c1","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"022ec8cd-381f-47fa-ac7c-b791482103cd","name":"022ec8cd-381f-47fa-ac7c-b791482103cd","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"bd1d9010-65d8-441f-a83b-e47218eb83fa","name":"bd1d9010-65d8-441f-a83b-e47218eb83fa","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"4e68e698-e843-4bde-b7d2-aa96f6b59317","name":"4e68e698-e843-4bde-b7d2-aa96f6b59317","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"062fe4e4-bfb1-426b-8d13-2cd9aa25774d","name":"062fe4e4-bfb1-426b-8d13-2cd9aa25774d","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"b5f20be2-9c82-474d-bead-c61a76a11a32","name":"b5f20be2-9c82-474d-bead-c61a76a11a32","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"8f83544a-3da6-4221-88a2-65edca156223","name":"8f83544a-3da6-4221-88a2-65edca156223","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"0553f9bb-d6b6-456e-aff1-bbd88f47423f","name":"0553f9bb-d6b6-456e-aff1-bbd88f47423f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -51,7 +60,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":3.0,
+    "length":12.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -77,8 +86,35 @@
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7720565c-ff2a-40a3-bf65-b40cc456c776","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"0e977cd8-2dac-49c8-96ed-bd5744d891ac","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"025bb429-c186-498b-a5b0-076f062db8bd","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"09797c8b-1218-424d-b85c-3a4e325ba1cc","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"2049671c-4333-464e-ada2-fe1569a870e0","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a5573fe5-d50a-481e-8c71-a8ae116a5f2c","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a9a06e09-be98-4cb6-ab74-0fc7190492c1","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"4ece6a8d-ef19-4dac-823a-2e718842e9eb","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"022ec8cd-381f-47fa-ac7c-b791482103cd","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"a4e9ea8a-cc81-4f91-832a-9efb5812de55","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"a4e9ea8a-cc81-4f91-832a-9efb5812de55","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"bd1d9010-65d8-441f-a83b-e47218eb83fa","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"2d28e5d2-141e-4ba2-835e-d61beb462f23","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"4e68e698-e843-4bde-b7d2-aa96f6b59317","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"3da02275-b9dc-44f9-8827-f39595ed4b9c","IsCreationKey":false,"Key":7.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"062fe4e4-bfb1-426b-8d13-2cd9aa25774d","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"2e692836-286e-4306-89c2-d3eee30efc21","IsCreationKey":false,"Key":8.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b5f20be2-9c82-474d-bead-c61a76a11a32","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"fe25fd4e-b828-4dcf-a339-098111a73309","IsCreationKey":false,"Key":9.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"8f83544a-3da6-4221-88a2-65edca156223","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"cfa274c4-0381-4f87-bfa7-697f50c2811b","IsCreationKey":false,"Key":10.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"0553f9bb-d6b6-456e-aff1-bbd88f47423f","path":"sprites/sprSusie_Laugh/sprSusie_Laugh.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"2567f442-bad2-4a85-85c5-16c09822dfff","IsCreationKey":false,"Key":11.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

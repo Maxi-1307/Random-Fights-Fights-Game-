@@ -2,8 +2,8 @@
   "$GMSound":"v2",
   "%Name":"sfxThrow",
   "audioGroupId":{
-    "name":"audiogroup_default",
-    "path":"audiogroups/audiogroup_default",
+    "name":"VolumenSFX",
+    "path":"audiogroups/VolumenSFX",
   },
   "bitDepth":1,
   "channelFormat":0,

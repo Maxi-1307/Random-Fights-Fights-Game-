@@ -1,7 +1,3 @@
-// =========================================================================
-// oPlayer - Draw
-// =========================================================================
-
 if (estado_muerte && respawn_timer > 0) {
     var _cam_x = camera_get_view_x(view_camera[0]);
     var _cam_y = camera_get_view_y(view_camera[0]);
@@ -71,7 +67,6 @@ else {
     var _frame_fijo = image_index; 
     var _spr_fijo   = sprite_index; 
     
-    // BORDE BLANCO MAGIA
     if (variable_instance_exists(id, "magia_activa_timer") && magia_activa_timer > 0) {
         gpu_set_fog(true, c_white, 0, 1);
         draw_sprite_ext(_spr_fijo, _frame_fijo, x - 2, y, image_xscale, image_yscale, 0, c_white, 1);
@@ -81,7 +76,6 @@ else {
         gpu_set_fog(false, c_white, 0, 1);
     }
     
-    // BORDE DE COLOR (Habilidad V)
     if (variable_instance_exists(id, "habilidad_v_activa") && habilidad_v_activa) {
         var _col_borde = datos_personaje.color_prueba;
         gpu_set_fog(true, _col_borde, 0, 1);
@@ -92,7 +86,6 @@ else {
         gpu_set_fog(false, c_white, 0, 1);
     }
     
-    // TRAIL MULTICOLOR DE FLOWERY
      if (state == ESTADO.HABILIDAD && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH && flowery_fase == 1) {
         for (var _i = array_length(flowery_trail_x) - 1; _i >= 0; _i--) {
             var _alpha = 1 - (_i / array_length(flowery_trail_x));
@@ -101,7 +94,6 @@ else {
         }
     }
     
-    // SPRITE NORMAL
     if (flash_timer > 0 && (flash_timer div 3) mod 2 == 0) {
         gpu_set_fog(true, c_white, 0, 1);
         draw_sprite_ext(_spr_fijo, _frame_fijo, x, y, image_xscale, image_yscale, 0, c_white, 1);
@@ -118,11 +110,8 @@ draw_set_halign(fa_center);
 draw_set_valign(fa_bottom);
 draw_set_color(c_black);
 draw_set_font(NumericFont);
-draw_text_transformed(_flecha_x + 1, _flecha_y - 6, "P" + string(player_index), 0.2, 0.2, 0);
+draw_text_transformed(_flecha_x + 1, _flecha_y - 6, "P" + string(player_index + 1), 0.2, 0.2, 0);
 
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_color(c_white);
-draw_set_font(-1);
-draw_text(10, 10, "HP: " + string(round(hp)) + "/" + string(round(max_hp)));
-draw_text(10, 30, "Vidas: " + string(vidas));

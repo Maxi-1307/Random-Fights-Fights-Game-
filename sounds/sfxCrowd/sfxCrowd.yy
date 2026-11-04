@@ -2,8 +2,8 @@
   "$GMSound":"v2",
   "%Name":"sfxCrowd",
   "audioGroupId":{
-    "name":"audiogroup_default",
-    "path":"audiogroups/audiogroup_default",
+    "name":"VolumenSFX",
+    "path":"audiogroups/VolumenSFX",
   },
   "bitDepth":1,
   "channelFormat":0,
@@ -14,8 +14,8 @@
   "exportDir":"",
   "name":"sfxCrowd",
   "parent":{
-    "name":"TvWorld",
-    "path":"folders/TvWorld.yy",
+    "name":"Sfx",
+    "path":"folders/Sounds/Sfx.yy",
   },
   "preload":false,
   "resourceType":"GMSound",

@@ -1,17 +1,56 @@
+// ==========================================
+// oNetwork - CREATE
+// ==========================================
 port = 6510;
 ip = "127.0.0.1";
+is_host = false;
+my_slot = -1;
 
 server_socket = -1;
 socket = -1;
 
+player_chars = [-1, -1, -1, -1, -1];
 client_sockets = ds_list_create();
 socket_to_slot = ds_map_create();
-clients_map    = ds_map_create();
+clients_map = ds_map_create();
+
+if (variable_global_exists("game_server") && global.game_server >= 0) {
+    server_socket = global.game_server;
+    is_host = true;
+    my_slot = 0;
+}
+if (variable_global_exists("game_socket") && global.game_socket >= 0) {
+    socket = global.game_socket;
+    is_host = false;
+    my_slot = global.game_my_slot;
+}
+if (is_host && variable_global_exists("game_client_sockets")) {
+    client_sockets = global.game_client_sockets;
+}
+if (variable_global_exists("game_player_chars")) {
+    player_chars = global.game_player_chars;
+} else {
+    player_chars[0] = 0;
+    player_chars[1] = 1;
+}
+
+if (is_host) {
+    for (var i = 0; i < ds_list_size(client_sockets); i++) {
+        var _sock = ds_list_find_value(client_sockets, i);
+        socket_to_slot[? _sock] = i + 1; 
+    }
+}
 
 sync_timer = 0;
 shield_sync_timer = 0;
 host_desconectado = false;
+jugadores_creados = false; // Bandera para esperar
 
+// =========================================================================
+// TUS FUNCIONES DE RED (enviar_ataque, enviar_proyectil, etc.)
+// =========================================================================
+// (Pega todas tus funciones aquí)
+#region Funciones de Red
 function enviar_ataque(_slot, _char_id, _combo, _target_slot, _dir) {
     var buff = buffer_create(6, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
@@ -52,8 +91,8 @@ enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id) {
     buffer_delete(_buffer);
 }
 
-enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir) {
-    var buff = buffer_create(13, buffer_fixed, 1);
+enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir, _es_magia) {
+    var buff = buffer_create(14, buffer_fixed, 1);  // 13 → 14 bytes
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8,  11);
     buffer_write(buff, buffer_u8,  _slot);
@@ -65,6 +104,9 @@ enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir) {
     var _es_esc = 0;
     if (instance_exists(oPlayer) && oPlayer.escudo_activo) _es_esc = 1;
     buffer_write(buff, buffer_u8, _es_esc); 
+    
+    // NUEVO: flag para distinguir V de magia
+    buffer_write(buff, buffer_u8, (_es_magia ? 1 : 0));
 
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
@@ -74,7 +116,7 @@ enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir) {
         network_send_packet(socket, buff, buffer_tell(buff));
     }
     buffer_delete(buff);
-}
+};
 
 enviar_sync_shield = function(_x, _y, _hp) {
     var buff = buffer_create(11, buffer_fixed, 1);
@@ -503,3 +545,8 @@ enviar_quemadura = function(_slot, _dano, _duracion, _frecuencia) {
     }
     buffer_delete(buff);
 }
+if (!instance_exists(oIntro)) {
+    var _intro = instance_create_layer(0, 0, "Instances", oIntro);
+    _intro.player_chars_from_network = player_chars; 
+}
+#endregion

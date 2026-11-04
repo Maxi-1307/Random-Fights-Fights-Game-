@@ -1,5 +1,11 @@
 player_index = 1;
-character_id = PERSONAJE.KRIS;
+character_id = 0;
+
+if (variable_global_exists("my_character")) {
+    if (global.my_character >= 0 && global.my_character < 5) {
+        character_id = global.my_character;
+    }
+}
 
 datos_personaje = obtener_datos_personaje(character_id);
 
@@ -43,7 +49,7 @@ pushback_fase   = 0;
 pushback_timer  = 0;
 pushback_dir    = 1;
 
-damage_sprite_frames = 60;
+damage_sprite_frames = 30; 
 damage_sprite_timer  = 0;
 sprite_idle_guardado = -1;
 doble_salto_usado    = false;
@@ -68,6 +74,13 @@ quemadura_timer = 0;
 quemadura_tick_timer = 0;
 quemadura_dano = 0;
 quemadura_owner = 0;
+
+// --- VARIABLES FLOWER BLOOM ---
+fb_timer = 0;
+fb_fase = 0;
+fb_hitbox = noone;
+fb_tick_timer = 0;
+fb_oleadas_hechas = 0;
 
 recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
     if (state == ESTADO.HABILIDAD && escudo_activo) {
@@ -101,6 +114,8 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
     if (invuln_timer > 0 || estado_muerte) exit;
     if (state == ESTADO.HIDE && hide_timer > 0) exit;
     if (state == ESTADO.OMEGA_POWERUP) exit;
+
+    if (state == ESTADO.OMEGA_JARONA && omega_timer > datos_personaje.omega_windup_parpadeo) exit;
 
     hp = max(0, hp - _dano);
     flash_timer  = 12;
@@ -151,21 +166,15 @@ omega_sfx_playing        = -1;
 omega_sfx_jarona_playing = -1;
 omega_sfx_fase           = 0;
 
-if (!variable_global_exists("gp_index"))     global.gp_index     = -1;
-if (!variable_global_exists("gp_deadzone"))  global.gp_deadzone  = 0.25;
+if (!variable_global_exists("gp_index")) global.gp_index = -1;
 
-if (!variable_global_exists("gp_dpad_left"))  global.gp_dpad_left  = gp_padl;
-if (!variable_global_exists("gp_dpad_right")) global.gp_dpad_right = gp_padr;
-if (!variable_global_exists("gp_dpad_up"))    global.gp_dpad_up    = gp_padu;
-if (!variable_global_exists("gp_dpad_down"))  global.gp_dpad_down  = gp_padd;
-if (!variable_global_exists("gp_axis_h"))     global.gp_axis_h     = gp_axislh;
-if (!variable_global_exists("gp_axis_v"))     global.gp_axis_v     = gp_axislv;
-
-if (!variable_global_exists("gp_jump"))    global.gp_jump    = gp_face1;
-if (!variable_global_exists("gp_attack"))  global.gp_attack  = gp_face3;
-if (!variable_global_exists("gp_magic"))   global.gp_magic   = gp_face2;
-if (!variable_global_exists("gp_ability")) global.gp_ability = gp_face4;
-if (!variable_global_exists("gp_dash"))    global.gp_dash    = gp_shoulderlb;
+if (!variable_global_exists("pad_jump"))    global.pad_jump = 0; 
+if (!variable_global_exists("pad_attack"))  global.pad_attack = 2;
+if (!variable_global_exists("pad_magic"))   global.pad_magic = 1;
+if (!variable_global_exists("pad_ability")) global.pad_ability = 3;
+if (!variable_global_exists("pad_dash"))    global.pad_dash = 7;
+if (!variable_global_exists("pad_left"))    global.pad_left = 10;
+if (!variable_global_exists("pad_right"))   global.pad_right = 11;
 
 mask_index = datos_personaje.sprite_idle;
 

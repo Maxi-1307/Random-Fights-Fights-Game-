@@ -2,8 +2,8 @@
   "$GMSound":"v2",
   "%Name":"snd_CyberField",
   "audioGroupId":{
-    "name":"audiogroup_default",
-    "path":"audiogroups/audiogroup_default",
+    "name":"VolumenGeneral",
+    "path":"audiogroups/VolumenGeneral",
   },
   "bitDepth":1,
   "channelFormat":0,
@@ -14,8 +14,8 @@
   "exportDir":"",
   "name":"snd_CyberField",
   "parent":{
-    "name":"CyberField",
-    "path":"folders/CyberField.yy",
+    "name":"Music",
+    "path":"folders/Sounds/Music.yy",
   },
   "preload":false,
   "resourceType":"GMSound",

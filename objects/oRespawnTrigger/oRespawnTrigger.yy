@@ -32,5 +32,5 @@
     "path":"sprites/sprRespawnTrigger/sprRespawnTrigger.yy",
   },
   "spriteMaskId":null,
-  "visible":true,
+  "visible":false,
 }

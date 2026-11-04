@@ -1,7 +1,6 @@
 // =========================================================================
 // oGameUI - Draw GUI
 // =========================================================================
-
 var _frame_sc = 3;
 
 var _off_hx = 7   - 155;
@@ -52,31 +51,31 @@ for (var i = 0; i < _n; i++) {
     var _fill_y  = _frame_y + _off_hy;
 
     var _hp     = _ent.hp;
-    var _max_hp = variable_instance_exists(_ent, "max_hp") ? _ent.max_hp : _ent.max_hp;
+    var _max_hp = variable_instance_exists(_ent, "max_hp") ? _ent.max_hp : 100;
     var _mp     = variable_instance_exists(_ent, "mp")     ? _ent.mp     : 0;
     var _max_mp = variable_instance_exists(_ent, "max_mp") ? _ent.max_mp : 100;
 
     var _hp_pct = clamp(_hp / _max_hp, 0, 1);
     var _mp_pct = clamp(_mp / _max_mp, 0, 1);
 
-    var _hud_color = obtener_datos_personaje(_ent.character_id).color_prueba;
+    // Comprobación de seguridad: Verificar que el character_id sea válido (0 a 4)
+    var _char_id = _ent.character_id;
+    var _hud_color = c_white; // Color por defecto si algo falla
+
+    if (_char_id >= 0 && _char_id <= 4) {
+        var _datos_char = obtener_datos_personaje(_char_id);
+        if (_datos_char != noone && variable_struct_exists(_datos_char, "color_prueba")) {
+            _hud_color = _datos_char.color_prueba;
+        }
+    }
 
     // Fondo (sprHealthBar frame 1)
     draw_sprite_ext(sprHealthBar, 1, _frame_x, _frame_y, _frame_sc, _frame_sc, 0, c_white, 1);
 
     // Relleno HP
     if (_hp_pct > 0) {
-        // Calculamos la escala
         var _hp_xscale = _hp_pct * _frame_sc;
-        
-        // Calculamos la diferencia de ancho para anclar el sprite al borde izquierdo.
-        // Si el sprite se encoge, debemos moverlo hacia la derecha para que la izquierda no se mueva.
-        // 148 es el offset original que tenías + (_hp_base_w * _frame_sc - _hp_base_w * _hp_xscale) para compensar el centro.
-        // PERO como usas Nine Slice, GameMaker maneja los bordes automáticamente. 
-        // La mejor forma de anclar en 9-slice es escalar y empujar la X.
-        
         var _hp_offset_x = (148 + _hp_base_w - (_hp_base_w * _hp_pct)) / 2; 
-        // Nota: 148 era tu offset original, ajusta si es necesario.
         
         draw_sprite_ext(sprHealthBarFullHP, 0,
             _fill_x + _hp_offset_x, _fill_y + 51,
@@ -86,8 +85,7 @@ for (var i = 0; i < _n; i++) {
 
     // Relleno MP
     if (_mp_pct > 0) {
-        var _mp_xscale = (_mp_pct * _frame_sc) - 0.5; // Restamos 0.5 por tu ajuste
-        
+        var _mp_xscale = (_mp_pct * _frame_sc) - 0.5;
         var _mp_offset_x = (170 + _mp_base_w - (_mp_base_w * _mp_pct)) / 2;
         
         draw_sprite_ext(sprHealthBarFullMP, 0,

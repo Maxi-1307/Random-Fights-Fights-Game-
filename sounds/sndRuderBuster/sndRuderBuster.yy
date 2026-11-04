@@ -2,8 +2,8 @@
   "$GMSound":"v2",
   "%Name":"sndRuderBuster",
   "audioGroupId":{
-    "name":"audiogroup_default",
-    "path":"audiogroups/audiogroup_default",
+    "name":"VolumenGeneral",
+    "path":"audiogroups/VolumenGeneral",
   },
   "bitDepth":1,
   "channelFormat":0,
@@ -14,8 +14,8 @@
   "exportDir":"",
   "name":"sndRuderBuster",
   "parent":{
-    "name":"TvWorld",
-    "path":"folders/TvWorld.yy",
+    "name":"Music",
+    "path":"folders/Sounds/Music.yy",
   },
   "preload":false,
   "resourceType":"GMSound",

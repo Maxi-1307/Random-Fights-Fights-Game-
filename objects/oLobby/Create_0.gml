@@ -4,7 +4,7 @@
 menu_state = "lobby"; // "lobby", "characters"
 
 // Navegación del Lobby
-lobby_index = 0; // 0 = Settings, 1 = Characters, 2 = START!
+lobby_index = 0; // 0 = Mode, 1 = Map, 2 = Characters, 3 = Start
 is_ready = false; // Si el jugador local está listo
 
 // Personajes

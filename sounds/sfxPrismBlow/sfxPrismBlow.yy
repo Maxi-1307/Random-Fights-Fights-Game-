@@ -14,8 +14,8 @@
   "exportDir":"",
   "name":"sfxPrismBlow",
   "parent":{
-    "name":"Random Fights",
-    "path":"Random Fights.yyp",
+    "name":"Sfx",
+    "path":"folders/Sounds/Sfx.yy",
   },
   "preload":false,
   "resourceType":"GMSound",

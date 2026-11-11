@@ -35,6 +35,9 @@ if (is_host && server_socket >= 0) {
             buffer_write(_buff, buffer_u8, start_count);
             buffer_write(_buff, buffer_u8, max_players);
             
+            // Enviar mapa actual
+            buffer_write(_buff, buffer_u8, mapa_actual);
+            
             for (var i = 0; i < 5; i++) buffer_write(_buff, buffer_u8, taken_chars[i]);
             for (var i = 0; i < 4; i++) buffer_write(_buff, buffer_u8, player_chars[i]);
             

@@ -6,20 +6,11 @@ if (host_desconectado) {
     exit;
 }
 
-// ==========================================
-// oNetwork - STEP (Creación de Jugadores)
-// ==========================================
 if (!jugadores_creados) {
     for (var i = 0; i < 4; i++) {
         var _char_id = player_chars[i];
-        if (_char_id < 0) continue; // Si no hay personaje, saltamos
-        
-        // Si NO soy el Host y este slot no es el mío, saltamos
-        // (El cliente solo crea a su propio oPlayer y a los rivales que el Host le diga)
+        if (_char_id < 0) continue;
         if (!is_host && i != my_slot) continue;
-
-        // Si SOY el Host y este slot es mayor a la cantidad de clientes + 1, saltamos
-        // (Para evitar crear rivales fantasma)
         if (is_host && i > ds_list_size(client_sockets)) continue;
 
         var _target_slot_index = i + 1;
@@ -37,7 +28,6 @@ if (!jugadores_creados) {
         
         if (instance_exists(_spawn)) {
             if (i == my_slot) {
-                // Crear MI jugador
                 var _new_player = instance_create_layer(_spawn.x, _spawn.y, "Instances", oPlayer);
                 if (instance_exists(_new_player)) {
                     _new_player.player_index = i;
@@ -51,13 +41,11 @@ if (!jugadores_creados) {
 					_new_player.image_xscale = _spawn.direccion;
                 }
             } else {
-                // Crear el rival (SOLO si hay alguien ahí)
                 var _new_rival = instance_create_layer(_spawn.x, _spawn.y, "Instances", oRival);
                 if (instance_exists(_new_rival)) {
                     _new_rival.player_index = i;
                     _new_rival.character_id = _char_id;
                     _new_rival.datos_personaje = obtener_datos_personaje(_char_id);
-                    // Forzamos sus datos para que no se quede con Susie
                     _new_rival.max_hp = _new_rival.datos_personaje.max_hp;
                     _new_rival.spd = _new_rival.datos_personaje.spd;
                     _new_rival.sprite_index = _new_rival.datos_personaje.sprite_idle;
@@ -70,9 +58,7 @@ if (!jugadores_creados) {
         }
     }
     
-    // ESPERAR UN FRAME PARA QUE SE LLENEN LAS VARIABLES
     if (!instance_exists(oIntro)) {
-        // Crear el intro solo si ya hay al menos un jugador creado
         if (instance_number(oPlayer) > 0 || instance_number(oRival) > 0) {
             var _intro = instance_create_layer(0, 0, "Instances", oIntro);
             show_debug_message("oIntro creado desde oNetwork.");
@@ -81,10 +67,10 @@ if (!jugadores_creados) {
     jugadores_creados = true;
 }
 
-// --- PAQUETE 1: POSICIÓN ---
 if (!instance_exists(oPlayer)) exit;
 if (oPlayer.player_index < 0) exit;
 
+// --- PAQUETE 1: POSICIÓN ---
 var buff = buffer_create(13, buffer_fixed, 1);
 buffer_seek(buff, buffer_seek_start, 0);
 buffer_write(buff, buffer_u8,  1);
@@ -134,13 +120,27 @@ if (server_socket >= 0) {
     }
 }
 
+// --- PAQUETE 37: SYNC SPRITE (CONSTANTE) ---
+if (instance_exists(oPlayer)) {
+    enviar_sync_sprite(oPlayer.player_index, oPlayer.sprite_index, oPlayer.image_index, oPlayer.image_speed, sign(oPlayer.image_xscale));
+}
+
+// AQUÍ ESTABA EL ERROR: Usar "other" o "oNetwork" para llamar a la función desde el with
+if (server_socket >= 0) {
+    with (oRival) {
+        if (ds_list_size(other.client_sockets) > 0) {
+            other.enviar_sync_sprite(player_index, sprite_index, image_index, image_speed, sign(image_xscale));
+        }
+    }
+}
+
 // --- PAQUETE 12: SYNC SHIELD HP (solo host) ---
 if (server_socket >= 0) {
     shield_sync_timer++;
     if (shield_sync_timer >= 30) {
         shield_sync_timer = 0;
         with (oShield) {
-            oNetwork.enviar_sync_shield(x, y, hp);
+            other.enviar_sync_shield(x, y, hp); // Usamos other aquí también por seguridad
         }
     }
 }

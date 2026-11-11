@@ -8,6 +8,7 @@ if (sistema_ref != noone && part_rastro_ref != noone) {
 // Detonación
 if (y <= altura_explosion) {
     var _exp = instance_create_depth(x, y, depth, obj_explosion_rostro);
+	audio_play_sound(sfxFireworkExplode,1,false);
     _exp.personaje = personaje;
     _exp.sistema_ref = sistema_ref;
     _exp.part_explosion_ref = part_explosion_ref;

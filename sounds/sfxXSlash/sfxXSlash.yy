@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"sfxXSlash",
+  "audioGroupId":{
+    "name":"VolumenSFX",
+    "path":"audiogroups/VolumenSFX",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":1.6021769,
+  "exportDir":"",
+  "name":"sfxXSlash",
+  "parent":{
+    "name":"Random Fights",
+    "path":"Random Fights.yyp",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"sfxXSlash.mp3",
+  "volume":1.0,
+}

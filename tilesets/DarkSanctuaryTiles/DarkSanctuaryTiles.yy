@@ -1,0 +1,38 @@
+{
+  "$GMTileSet":"v1",
+  "%Name":"DarkSanctuaryTiles",
+  "autoTileSets":[],
+  "macroPageTiles":{
+    "SerialiseHeight":0,
+    "SerialiseWidth":0,
+    "TileSerialiseData":[],
+  },
+  "name":"DarkSanctuaryTiles",
+  "out_columns":49,
+  "out_tilehborder":2,
+  "out_tilevborder":2,
+  "parent":{
+    "name":"Dark Sanctuary",
+    "path":"folders/Dark Sanctuary.yy",
+  },
+  "resourceType":"GMTileSet",
+  "resourceVersion":"2.0",
+  "spriteId":{
+    "name":"sprDarkSanctuary",
+    "path":"sprites/sprDarkSanctuary/sprDarkSanctuary.yy",
+  },
+  "spriteNoExport":false,
+  "textureGroupId":{
+    "name":"Default",
+    "path":"texturegroups/Default",
+  },
+  "tileAnimationFrames":[],
+  "tileAnimationSpeed":15.0,
+  "tileHeight":20,
+  "tilehsep":1,
+  "tilevsep":1,
+  "tileWidth":20,
+  "tilexoff":202,
+  "tileyoff":42,
+  "tile_count":2407,
+}

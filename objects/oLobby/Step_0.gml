@@ -32,28 +32,39 @@ if (instance_exists(_net) && _net.is_host) {
         global.game_port = global.Net_Port;
         
         global.game_client_sockets = _net.client_sockets;
-        global.game_player_chars = _net.player_chars; // ¡ESTA LÍNEA ES VITAL!
+        global.game_player_chars = _net.player_chars; 
+        
+        var _room_final = Dark_Sanctuary; 
+        if (array_length(_net.mapas_disponibles) > _net.mapa_actual) {
+            _room_final = _net.mapas_disponibles[_net.mapa_actual].room_destino;
+        }
         
         instance_destroy(_net); 
         
-        room_goto(CyberField);
+        room_goto(_room_final);
         exit;
     }
 }
 
 if (menu_state == "lobby") {
     if (!is_ready) {
-        if (_nav_down && lobby_index < 2) { lobby_index++; audio_play_sound(sfx_MenuMove, 1, false); }
+        if (_nav_down && lobby_index < 3) { lobby_index++; audio_play_sound(sfx_MenuMove, 1, false); }
         if (_nav_up && lobby_index > 0) { lobby_index--; audio_play_sound(sfx_MenuMove, 1, false); }
 
         if (_do_action_z) {
             if (lobby_index == 0) { 
                 if (instance_exists(_net) && _net.is_host) _net.lobby_mode = (_net.lobby_mode + 1) mod 2;
             } 
-            else if (lobby_index == 1) { 
+            else if (lobby_index == 1) {
+                if (instance_exists(_net) && _net.is_host) {
+                    _net.mapa_actual = (_net.mapa_actual + 1) mod array_length(_net.mapas_disponibles);
+                    audio_play_sound(sfx_MenuMove, 1, false);
+                }
+            }
+            else if (lobby_index == 2) { 
                 menu_state = "characters"; char_index = 0;
             } 
-            else if (lobby_index == 2) { 
+            else if (lobby_index == 3) { 
                 if (instance_exists(_net)) {
                     is_ready = true;
                     _net.is_ready = true;
@@ -81,8 +92,15 @@ if (menu_state == "lobby") {
     }
 } 
 else if (menu_state == "characters") {
-    if (keyboard_check_pressed(vk_left) || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padl)) && char_index > 0) { char_index--; audio_play_sound(sfx_MenuMove, 1, false); }
-    if (keyboard_check_pressed(vk_right) || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padr)) && char_index < 4) { char_index++; audio_play_sound(sfx_MenuMove, 1, false); }
+    // --- CORRECCIÓN: Límites correctos para char_index (0 a 4) ---
+    if (keyboard_check_pressed(vk_left) || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padl)) && char_index > 0) { 
+        char_index--; 
+        audio_play_sound(sfx_MenuMove, 1, false); 
+    }
+    if (keyboard_check_pressed(vk_right) || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padr)) && char_index < 4) { 
+        char_index++; 
+        audio_play_sound(sfx_MenuMove, 1, false); 
+    }
 
     if (_pressed_x) { menu_state = "lobby"; exit; }
 

@@ -17,6 +17,14 @@ player_ready = [false, false, false, false];
 start_count = 0;
 max_players = 4;
 
+mapa_actual = 0; 
+mapas_disponibles = [
+    { nombre: "Field of Hopes\nand Dreams", sprite: sprFieldOfHopesAndDreamsPreview, room_destino: FieldHopesDreams }, 
+    { nombre: "Cyber Field", sprite: sprCyberFieldPreview, room_destino: CyberField},   
+    { nombre: "Tv World",    sprite: sprTvWorldPreview, room_destino: TvWorld } ,
+    { nombre: "Dark Sanctuary",    sprite: sprDarkSanctuaryPreview, room_destino: Dark_Sanctuary }  
+];
+
 sync_timer = 0;
 send_char_request = -1;
 send_ready = false;

@@ -1,3 +1,13 @@
+// ==========================================
+// oRival - STEP (CORREGIDO)
+// ==========================================
+
+// Desactivamos la animación local. La red nos manda el frame exacto.
+if (instance_exists(oNetwork)) {
+    image_speed = 0;
+}
+
+
 if (damage_sprite_timer > 0) {
     damage_sprite_timer--;
 
@@ -56,10 +66,9 @@ if (quemadura_timer > 0) {
     quemadura_tick_timer--;
     
     if (quemadura_tick_timer <= 0) {
-        hp = max(0, hp - quemadura_dano); // Daño por tick
+        hp = max(0, hp - quemadura_dano);
         flash_timer = 12;
         
-        // Invocar flamitas arriba
         for (var i = 0; i < 3; i++) {
             var _flama = instance_create_layer(x + random_range(-10, 10), y - 30, "Instances", oFireShockEmber);
             if (instance_exists(_flama)) {
@@ -76,18 +85,33 @@ if (quemadura_timer > 0) {
             }
         }
         
-        quemadura_tick_timer = 60; // 1 segundo para el siguiente tick
+        quemadura_tick_timer = 60;
     }
 }
 
+// --- PARÁLISIS (CORREGIDO) ---
 if (paralizado_timer > 0) {
     paralizado_timer--;
     if (sprite_exists(datos_personaje.sprite_idle)) sprite_index = datos_personaje.sprite_idle;
+    image_speed = 0; // Detiene la animación de daño durante la parálisis
     if (flash_timer > 0) flash_timer--;
     if (invuln_timer > 0) visible = ((invuln_timer div 4) mod 2 == 0);
     else visible = true;
     x_prev = x;
     y_prev = y;
+    
+    // --- NUEVO: RESTAURAR AL SALIR DE LA PARÁLISIS ---
+    if (paralizado_timer <= 0) {
+        image_speed = 1; // Restaura la animación
+        damage_sprite_timer = 0;
+        sprite_idle_guardado = -1;
+        
+        if (state != ESTADO_RIVAL.HABILIDAD && state != ESTADO_RIVAL.HIDE) {
+            state = ESTADO_RIVAL.NORMAL;
+            sprite_index = datos_personaje.sprite_idle;
+        }
+    }
+    
     exit;
 }
 

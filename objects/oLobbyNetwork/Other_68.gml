@@ -61,6 +61,10 @@ if (_type == network_type_data) {
         lobby_mode = buffer_read(_buff, buffer_u8);
         start_count = buffer_read(_buff, buffer_u8);
         max_players = buffer_read(_buff, buffer_u8);
+        
+        // Recibir mapa
+        mapa_actual = buffer_read(_buff, buffer_u8);
+        
         for (var i = 0; i < 5; i++) taken_chars[i] = buffer_read(_buff, buffer_u8);
         for (var i = 0; i < 4; i++) player_chars[i] = buffer_read(_buff, buffer_u8);
     }
@@ -87,17 +91,23 @@ if (_type == network_type_data) {
         }
     }
     
-if (_packet_id == 5) {
-    global.my_character = player_chars[my_slot];
-    global.game_socket = client_socket;
-    global.game_server = server_socket;
-    global.game_my_slot = my_slot;
-    global.game_is_host = false;
-    global.game_ip = global.Net_IP;
-    global.game_port = global.Net_Port;
-    
-    global.game_player_chars = player_chars; // ¡ESTA LÍNEA ES VITAL!
-    
-    room_goto(CyberField); 
-}
+    if (_packet_id == 5) {
+        global.my_character = player_chars[my_slot];
+        global.game_socket = client_socket;
+        global.game_server = server_socket;
+        global.game_my_slot = my_slot;
+        global.game_is_host = false;
+        global.game_ip = global.Net_IP;
+        global.game_port = global.Net_Port;
+        
+        global.game_player_chars = player_chars; 
+        
+        // --- NUEVO: Ir a la room del mapa que el Host eligió ---
+        var _room_final = Dark_Sanctuary; 
+        if (variable_instance_exists(id, "mapas_disponibles") && array_length(mapas_disponibles) > mapa_actual) {
+            _room_final = mapas_disponibles[mapa_actual].room_destino;
+        }
+        
+        room_goto(_room_final); 
+    }
 }

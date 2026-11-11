@@ -9,8 +9,8 @@
   "name":"oPetal",
   "overriddenProperties":[],
   "parent":{
-    "name":"Random Fights",
-    "path":"Random Fights.yyp",
+    "name":"Objects",
+    "path":"folders/Objects.yy",
   },
   "parentObjectId":null,
   "persistent":false,

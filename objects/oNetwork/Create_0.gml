@@ -44,13 +44,11 @@ if (is_host) {
 sync_timer = 0;
 shield_sync_timer = 0;
 host_desconectado = false;
-jugadores_creados = false; // Bandera para esperar
+jugadores_creados = false;
 
 // =========================================================================
-// TUS FUNCIONES DE RED (enviar_ataque, enviar_proyectil, etc.)
+// FUNCIONES DE RED
 // =========================================================================
-// (Pega todas tus funciones aquí)
-#region Funciones de Red
 function enviar_ataque(_slot, _char_id, _combo, _target_slot, _dir) {
     var buff = buffer_create(6, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
@@ -92,7 +90,7 @@ enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id) {
 }
 
 enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir, _es_magia) {
-    var buff = buffer_create(14, buffer_fixed, 1);  // 13 → 14 bytes
+    var buff = buffer_create(14, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8,  11);
     buffer_write(buff, buffer_u8,  _slot);
@@ -104,8 +102,6 @@ enviar_habilidad = function(_slot, _char_id, _spawn_x, _spawn_y, _dir, _es_magia
     var _es_esc = 0;
     if (instance_exists(oPlayer) && oPlayer.escudo_activo) _es_esc = 1;
     buffer_write(buff, buffer_u8, _es_esc); 
-    
-    // NUEVO: flag para distinguir V de magia
     buffer_write(buff, buffer_u8, (_es_magia ? 1 : 0));
 
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
@@ -191,7 +187,7 @@ enviar_graze = function(_slot, _x, _y) {
 }
 
 enviar_habilidad_magica = function(_slot, _tipo, _x, _y, _hp, _mp, _es_inicio, _curado) {
-    var buff = buffer_create(22, buffer_fixed, 1);
+    var buff = buffer_create(24, buffer_fixed, 1); // 24 bytes por seguridad
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8,  17);
     buffer_write(buff, buffer_u8,  _slot);
@@ -529,7 +525,7 @@ enviar_plataforma_sync = function(_plat_index, _y) {
 }
 
 enviar_quemadura = function(_slot, _dano, _duracion, _frecuencia) {
-    var buff = buffer_create(8, buffer_fixed, 1); // <--- 8 bytes, no 7
+    var buff = buffer_create(8, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8, 35);
     buffer_write(buff, buffer_u8, _slot);
@@ -545,8 +541,28 @@ enviar_quemadura = function(_slot, _dano, _duracion, _frecuencia) {
     }
     buffer_delete(buff);
 }
+
+enviar_sync_sprite = function(_slot, _spr, _index, _spd, _xscl) {
+    // Usamos 16 bytes para estar seguros y evitar errores de lectura
+    var buff = buffer_create(16, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 37);
+    buffer_write(buff, buffer_u8, _slot);
+    buffer_write(buff, buffer_u16, _spr);
+    buffer_write(buff, buffer_u16, _index);
+    buffer_write(buff, buffer_f32, _spd);
+    buffer_write(buff, buffer_s8, _xscl);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+};
+
 if (!instance_exists(oIntro)) {
     var _intro = instance_create_layer(0, 0, "Instances", oIntro);
     _intro.player_chars_from_network = player_chars; 
 }
-#endregion

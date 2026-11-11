@@ -89,7 +89,6 @@ if (_filas > 0) {
         }
     }
 }
-
 part_type_speed(part_explosion_ref, 0, 0, 0, 0);
 part_type_direction(part_explosion_ref, 0, 0, 0, 0);
 

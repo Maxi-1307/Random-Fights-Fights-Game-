@@ -71,7 +71,7 @@ if (!ya_impacto && spawn_grace <= 0) {
             _rival.recibir_dano(_dmg, _face, 10);
             _rival.paralizado_timer = max(_rival.paralizado_timer, paralisis);
         }
-        if (audio_exists(sfxRudeBuster_Hit)) audio_play_sound(sfxRudeBuster_Hit, 5, false);
+        if (audio_exists(sfxRudeBuster_Hit)) audio_play_sound(sfxRudeBuster_Hit, 5, false); instance_create_depth(x,y,-9999,oRudeBusterHit);
         instance_destroy();
     }
 }

@@ -1,0 +1,1 @@
+spr_overlay = sprDeltaruneHeroesProfecy_Ob;

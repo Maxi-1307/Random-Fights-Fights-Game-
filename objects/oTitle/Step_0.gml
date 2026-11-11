@@ -51,7 +51,7 @@ if (menu_state == "lan_menu") {
         if (_do_action_z) { // SI (Autollenar)
             audio_play_sound(sfxSelect, 1, false);
             show_save_notification = false;
-            menu_state = "lan_ip"; // Ahora sí, pasamos a la pantalla de IP
+            menu_state = "lan_ip";
             
             var _use_ip = (is_creating_host) ? global.Saved_Host_IP : global.Saved_Join_IP;
             var _use_port = (is_creating_host) ? global.Saved_Host_Port : global.Saved_Join_Port;
@@ -79,13 +79,13 @@ if (menu_state == "lan_menu") {
         if (_pressed_x) { // NO (Vaciar)
             audio_play_sound(sfxSelect, 1, false);
             show_save_notification = false;
-            menu_state = "lan_ip"; // Ahora sí, pasamos a la pantalla de IP
+            menu_state = "lan_ip";
             
             ip_blocks = [10,10,10,10,10,10,10,10,10,10,10,10,10,10,10];
             port_blocks = [10,10,10,10,10];
             ip_cursor = 0; port_cursor = 0; editing_port = false;
         }
-        exit; // Bloquea el resto del menú mientras se ve la noti
+        exit;
     }
 
     // --- MENÚ NORMAL DE CAJITAS ---
@@ -95,22 +95,22 @@ if (menu_state == "lan_menu") {
     if (_do_action_z) {
         audio_play_sound(sfxSelect, 1, false);
         
-        if (lan_index == 0) { // SELECCIONÓ CREATE PARTY
+        if (lan_index == 0) { // CREATE PARTY
             is_creating_host = true;
             if (global.Saved_Host_IP != "") {
-                show_save_notification = true; // Muestra la noti encima SIN cambiar de room
+                show_save_notification = true;
             } else {
-                menu_state = "lan_ip"; // Si no hay IP, pasa directo con los bloques vacíos
+                menu_state = "lan_ip";
                 ip_blocks = [10,10,10,10,10,10,10,10,10,10,10,10,10,10,10];
                 port_blocks = [10,10,10,10,10];
                 ip_cursor = 0; port_cursor = 0; editing_port = false;
             }
-        } else { // SELECCIONÓ JOIN PARTY
+        } else { // JOIN PARTY
             is_creating_host = false;
             if (global.Saved_Join_IP != "") {
-                show_save_notification = true; // Muestra la noti encima SIN cambiar de room
+                show_save_notification = true;
             } else {
-                menu_state = "lan_ip"; // Si no hay IP, pasa directo con los bloques vacíos
+                menu_state = "lan_ip";
                 ip_blocks = [10,10,10,10,10,10,10,10,10,10,10,10,10,10,10];
                 port_blocks = [10,10,10,10,10];
                 ip_cursor = 0; port_cursor = 0; editing_port = false;
@@ -173,7 +173,9 @@ if (menu_state == "lan_ip") {
                     global.Saved_Join_Port = global.Net_Port;
                 }
                 
+                // [GUARDADO 1] CONTINUE en CreateParty / JoinParty
                 guardar_config();
+                
                 audio_play_sound(sfxSelect, 1, false);
                 global.is_host = is_creating_host;
                 room_goto(rm_lobby);
@@ -187,7 +189,34 @@ if (menu_state == "lan_ip") {
             if (port_cursor == 5) port_cursor = 4;
             else if (port_cursor == 0) { editing_port = false; ip_cursor = 14; }
             else port_cursor--;
-        } else { menu_state = "lan_menu"; }
+        } else { 
+            // [GUARDADO 2] BACK (X) desde lan_ip — guarda lo que haya escrito
+            var _ip_str = "";
+            for (var i = 0; i < 15; i++) {
+                if (ip_blocks[i] == 10) break;
+                if (ip_blocks[i] == 11) _ip_str += ".";
+                else _ip_str += string(ip_blocks[i]);
+            }
+            global.Net_IP = _ip_str;
+            
+            var _port_str = "";
+            for (var i = 0; i < 5; i++) {
+                if (port_blocks[i] == 10) break;
+                _port_str += string(port_blocks[i]);
+            }
+            global.Net_Port = _port_str;
+            
+            if (is_creating_host) {
+                global.Saved_Host_IP = global.Net_IP;
+                global.Saved_Host_Port = global.Net_Port;
+            } else {
+                global.Saved_Join_IP = global.Net_IP;
+                global.Saved_Join_Port = global.Net_Port;
+            }
+            
+            guardar_config();
+            menu_state = "lan_menu"; 
+        }
         audio_play_sound(sfxSelect, 1, false);
         exit;
     }
@@ -250,7 +279,14 @@ if (menu_state == "settings") {
             exit;
         }
 
-        if (_pressed_x) { guardar_config(); menu_state = "menu"; settings_index = 0; settings_focus = 0; exit; }
+        if (_pressed_x) { 
+            // [GUARDADO 3] Salir de Settings con X
+            guardar_config(); 
+            menu_state = "menu"; 
+            settings_index = 0; 
+            settings_focus = 0; 
+            exit; 
+        }
     } else {
         if (settings_focus == 1) {
             var _last_control_index = array_length(control_acciones) + 1;
@@ -263,9 +299,21 @@ if (menu_state == "settings") {
                 if (control_index < array_length(control_acciones)) {
                     if (control_tab == 1 || gamepad_is_connected(pad_id)) { listening_key = true; control_rebinding_index = control_index; keyboard_lastkey = 0; exit; }
                 } else if (control_index == array_length(control_acciones)) { reset_controls(); exit; }
-                else { settings_focus = 0; control_index = 0; exit; }
+                else { 
+                    // [GUARDADO 4] VOLVER desde Controls (Z)
+                    guardar_config();
+                    settings_focus = 0; 
+                    control_index = 0; 
+                    exit; 
+                }
             }
-            if (_pressed_x) { settings_focus = 0; control_index = 0; exit; }
+            if (_pressed_x) { 
+                // [GUARDADO 5] Salir de Controls con X
+                guardar_config();
+                settings_focus = 0; 
+                control_index = 0; 
+                exit; 
+            }
         }
         else if (settings_focus == 2) {
             if (_nav_down && volume_index < 1) { volume_index++; audio_play_sound(sfx_MenuMove, 1, false); }
@@ -278,16 +326,31 @@ if (menu_state == "settings") {
                 if (volume_index == 0) global.Master_Volume = min(global.Master_Volume + 5, 100);
                 if (volume_index == 1) global.SFX_Volume = min(global.SFX_Volume + 5, 100);
             }
-            if (_pressed_x || _do_action_z) { settings_focus = 0; exit; }
+            if (_pressed_x || _do_action_z) { 
+                // [GUARDADO 6] Salir de Volume
+                guardar_config();
+                settings_focus = 0; 
+                exit; 
+            }
         }
         else if (settings_focus == 3) {
             if (_nav_left) { global.Language = (global.Language - 1 + array_length(lang_list)) mod array_length(lang_list); audio_play_sound(sfx_MenuMove, 1, false); }
             if (_nav_right) { global.Language = (global.Language + 1) mod array_length(lang_list); audio_play_sound(sfx_MenuMove, 1, false); }
-            if (_pressed_x || _do_action_z) { settings_focus = 0; exit; }
+            if (_pressed_x || _do_action_z) { 
+                // [GUARDADO 7] Salir de Language
+                guardar_config();
+                settings_focus = 0; 
+                exit; 
+            }
         }
         else if (settings_focus == 4) {
             if (_do_action_z) { global.Fullscreen = !global.Fullscreen; window_set_fullscreen(global.Fullscreen); }
-            if (_pressed_x) { settings_focus = 0; exit; }
+            if (_pressed_x) { 
+                // [GUARDADO 8] Salir de Fullscreen
+                guardar_config();
+                settings_focus = 0; 
+                exit; 
+            }
         }
     }
 }

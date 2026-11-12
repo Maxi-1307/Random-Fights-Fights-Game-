@@ -68,8 +68,8 @@ function enviar_ataque(_slot, _char_id, _combo, _target_slot, _dir) {
     buffer_delete(buff);
 }
 
-enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id) {
-    var _buffer = buffer_create(18, buffer_fixed, 1);
+enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id, _es_magia = false) {
+    var _buffer = buffer_create(20, buffer_fixed, 1); // Aumentar a 20 bytes
     buffer_seek(_buffer, buffer_seek_start, 0);
     buffer_write(_buffer, buffer_u8,  5);
     buffer_write(_buffer, buffer_f32, _x);
@@ -79,6 +79,7 @@ enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id) {
     buffer_write(_buffer, buffer_u16, _dmg);
     buffer_write(_buffer, buffer_u8,  _slot);
     buffer_write(_buffer, buffer_u8,  _char_id);
+    buffer_write(_buffer, buffer_u8,  (_es_magia ? 1 : 0)); // NUEVO
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), _buffer, buffer_tell(_buffer));
@@ -261,24 +262,79 @@ respawnar_jugador = function(_slot, _char_id) {
         var _trig = instance_find(oRespawnTrigger, 0);
         _spawn_x = _trig.x; _spawn_y = _trig.y;
     }
+    
+    // --- CORRECCIÓN PARA oPlayer ---
     with (oPlayer) {
         if (player_index == _slot) {
-            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 0;
+            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 100;
             estado_muerte = false; invuln_timer = 60; visible = true;
             sprite_index = datos_personaje.sprite_idle;
             mask_index = datos_personaje.sprite_idle;
             image_index = 0; h_speed = 0; v_speed = 0; h_speed_push = 0;
             state = ESTADO.NORMAL;
             grav = 0.4;
+            
+            // --- LIMPIEZA DE EFECTOS NEGATIVOS ---
+            paralizado_timer = 0;
+            quemadura_timer = 0;
+            quemadura_tick_timer = 0;
+            damage_sprite_timer = 0; // Quita el estado de "Hurt" (daño)
+            sprite_idle_guardado = -1;
+            flash_timer = 0;
+            image_speed = 1; // Restaura la animación
+            
+            // Restaurar control de ataque
+            puedo_atacar = true;
+            cooldown_ataque = 0;
+            
+            // Cancelar habilidades en curso
+            habilidad_v_activa = false;
+            escudo_activo = false;
+            dash_timer = 0;
+            hide_timer = 0;
+            fb_fase = 0;
+            if (instance_exists(fb_hitbox)) instance_destroy(fb_hitbox);
+            fb_hitbox = noone;
+            
+            // Cancelar Omega Flowery si estaba activo
+            omega_timer = 0;
+            omega_parpadeo_timer = 0;
+            omega_parry_timer = 0;
+            omega_sfx_fase = 0;
+            if (omega_sfx_playing != -1) audio_stop_sound(omega_sfx_playing);
+            if (omega_sfx_jarona_playing != -1) audio_stop_sound(omega_sfx_jarona_playing);
         }
     }
+    
+    // --- CORRECCIÓN PARA oRival (Jugadores de red) ---
     with (oRival) {
         if (player_index == _slot) {
-            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 0;
+            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 100;
             estado_muerte = false; invuln_timer = 60; visible = true; h_speed_push = 0;
             state = ESTADO_RIVAL.NORMAL;
+            sprite_index = datos_personaje.sprite_idle;
+            mask_index = datos_personaje.sprite_idle;
+            image_index = 0;
+            image_speed = 1;
+            
+            // --- LIMPIEZA DE EFECTOS NEGATIVOS ---
+            paralizado_timer = 0;
+            congelado_timer = 0;
+            quemadura_timer = 0;
+            quemadura_tick_timer = 0;
+            damage_sprite_timer = 0;
+            sprite_idle_guardado = -1;
+            flash_timer = 0;
+            
+            // Cancelar habilidades en curso
+            habilidad_v_activa = false;
+            escudo_activo = false;
+            dash_timer = 0;
+            if (instance_exists(inst_graze)) inst_graze.flash_timer = 0;
         }
     }
+    
+    // Enviar paquete de respawn a los clientes
     var buff = buffer_create(11, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8,  8);

@@ -1,6 +1,7 @@
+// oFireShockEffect - Step
 if (!instance_exists(target)) { instance_destroy(); exit; }
 
-// 1. Paralizar al enemigo durante toda la animación
+// Paralizar al enemigo durante la animación (opcional, si quieres que no se mueva)
 target.paralizado_timer = max(target.paralizado_timer, 2);
 target.h_speed = 0;
 target.v_speed = 0;
@@ -19,9 +20,8 @@ else if (fase == 1 && timer >= 40) {
 else if (fase == 2 && timer >= 30) {
     fase = 3; timer = 0;
     
-    // EXPLOSIÓN POR DETRÁS
-    // Creamos la explosión con un depth mayor (más al fondo) para que los fuegos queden encima
-    var _exp = instance_create_layer(x, y,"Instances", oFireExplosionVisual); 
+    // Explosión visual
+    var _exp = instance_create_layer(x, y, "Instances", oFireExplosionVisual); 
     if (instance_exists(_exp)) {
         _exp.sprite_index = fire_spr_explosion;
         _exp.image_xscale = 2; 
@@ -32,16 +32,6 @@ else if (fase == 2 && timer >= 30) {
 else if (fase == 3 && timer >= 60) {
     fase = 4; timer = 0;
     
-    // Aplicar Quemadura (BURNT) al terminar la explosión
-    if (instance_exists(oNetwork) && oNetwork.server_socket >= 0) {
-        oNetwork.enviar_quemadura(target.player_index, fire_dano_quemadura, fire_duracion_quemadura, fire_frecuencia_tick);
-    } else {
-        target.quemadura_timer      = fire_duracion_quemadura;
-        target.quemadura_tick_timer = fire_frecuencia_tick;
-        target.quemadura_dano       = fire_dano_quemadura;
-        target.quemadura_owner      = owner_slot;
-    }
-
     // Crear el texto BURNT
     var _txt = instance_create_layer(target.x + 30, target.y - 20, "Instances", oBurntText);
     if (instance_exists(_txt)) { _txt.target = target; _txt.sprite_index = fire_spr_texto; }

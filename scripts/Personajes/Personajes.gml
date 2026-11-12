@@ -96,14 +96,14 @@ function obtener_datos_personaje(_id) {
                 habilidad_tipo:     HABILIDAD.HIDE,
                 habilidad_cooldown: 300, habilidad_sprite:   sprRalseiHide, habilidad_hp:       0, habilidad_duracion: 180, habilidad_anim:     sprRalseiHide,
                 habilidad_sfx_inicio: sfxSpell, habilidad_sfx_romper: -1, escudo_frame: 0, escudo_ancho_extra: 0, escudo_alto_extra: 0,
-                sprite_card: -1, sprite_pose: sprRalseiEnter, color_ui: make_colour_rgb(0, 255, 100), icono_index: 2, sfx_intro: sfxJump,
+                sprite_card: -1, sprite_pose: sprRalseiEnter, color_ui: make_colour_rgb(0, 255, 100), icono_index: 2, sfx_intro: sfx_spare,
                 omega_trail_count: 0, omega_trail_x: [], omega_trail_y: [], omega_trail_interval: 1, omega_trail_alpha_max: 0, omega_hue_velocidad: 1,
                 omega_spr_powerup: -1, omega_spr_jarona: -1, omega_spr_deflect: -1, omega_ovl_powerup: -1, omega_ovl_jarona: -1, omega_ovl_deflect: -1,
                 omega_sfx_inicio: -1, omega_sfx_jarona: -1, omega_duracion: 0, omega_windup_parpadeo: 0, omega_parry_frames: 0,
                 omega_spd_h: 0, omega_spd_v: 0, omega_dano_contacto: 0, omega_empuje_contacto: 0, omega_empuje_parry: 0, omega_costo_mp: 0,
                 habilidades: [
                     { tipo: HABILIDAD_MAGICA.HEAL_PRAYER, costo_mp: 32, curacion_hp: 40, dano: 0, duracion_paralisis: 0, sprite_pray: sprRalseiPray, sprite_cast: sprRalseiCast, frame_efecto: 8, sfx: [sfxHeal] },
-                    { tipo: HABILIDAD_MAGICA.FIRE_SHOCK, costo_mp: 48, curacion_hp: 0, dano: 20, duracion_paralisis: 300, sprite_pray: sprRalseiAttack, sprite_cast: -1, frame_efecto: 5, sfx: [sfxSpell], fire_dano_quemadura: 8, fire_duracion_quemadura: 180, fire_frecuencia_tick: 60, fire_spr_texto: sprTextBurnt, fire_spr_explosion: sprExplosion, fire_spr_flama: sprFire, fire_spr_flama_shock: sprFireShock },
+                    { tipo: HABILIDAD_MAGICA.FIRE_SHOCK, costo_mp: 48, curacion_hp: 0, dano: 30, duracion_paralisis: 300, sprite_pray: sprRalseiAttack, sprite_cast: -1, frame_efecto: 5, sfx: [sfxSpell], fire_dano_quemadura: 9, fire_duracion_quemadura: 180, fire_frecuencia_tick: 60, fire_spr_texto: sprTextBurnt, fire_spr_explosion: sprExplosion, fire_spr_flama: sprFire, fire_spr_flama_shock: sprFireShock },
                     { tipo: HABILIDAD_MAGICA.NINGUNA, costo_mp: 0, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: -1, sprite_cast: -1, frame_efecto: 0, sfx: [] },
                     { tipo: HABILIDAD_MAGICA.NINGUNA, costo_mp: 0, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: -1, sprite_cast: -1, frame_efecto: 0, sfx: [] }
                 ]

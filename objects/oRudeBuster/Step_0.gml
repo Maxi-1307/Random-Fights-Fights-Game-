@@ -48,30 +48,40 @@ if (instance_exists(_shield_hit) && _shield_hit.owner_slot != owner_slot) {
     exit;
 }
 
-// Colisión con rival
+// =========================================================================
+// COLISIÓN CON RIVAL (oRival) — SIN PAQUETE DE RED
+// =========================================================================
 if (!ya_impacto && spawn_grace <= 0) {
     var _rival = instance_place(x, y, oRival);
-    if (instance_exists(_rival)) {
+    if (instance_exists(_rival) && _rival.player_index != owner_slot) {
         ya_impacto = true;
         var _face = sign(dir);
         var _dmg  = damage;
         if (instance_exists(owner_inst) && variable_instance_exists(owner_inst, "atk")) { _dmg += owner_inst.atk; }
-
-        if (instance_exists(oNetwork)) {
-            if (oNetwork.server_socket >= 0) {
-                _rival.recibir_dano(_dmg, _face, 10);
-                _rival.paralizado_timer = max(_rival.paralizado_timer, paralisis);
-                oNetwork.enviar_dano_directo(_rival.player_index, _dmg, _face, 10);
-                oNetwork.enviar_paralisis(_rival.player_index, paralisis);
-            } else if (oNetwork.socket >= 0) {
-                oNetwork.enviar_dano_directo(_rival.player_index, _dmg, _face, 10);
-                oNetwork.enviar_paralisis(_rival.player_index, paralisis);
-            }
-        } else {
-            _rival.recibir_dano(_dmg, _face, 10);
-            _rival.paralizado_timer = max(_rival.paralizado_timer, paralisis);
-        }
-        if (audio_exists(sfxRudeBuster_Hit)) audio_play_sound(sfxRudeBuster_Hit, 5, false); instance_create_depth(x,y,-9999,oRudeBusterHit);
+        _rival.recibir_dano(_dmg, _face, 10);
+        _rival.paralizado_timer = max(_rival.paralizado_timer, paralisis);
+        if (audio_exists(sfxRudeBuster_Hit)) audio_play_sound(sfxRudeBuster_Hit, 5, false); 
+        instance_create_depth(x,y,-9999,oRudeBusterHit);
         instance_destroy();
+        exit;
+    }
+}
+
+// =========================================================================
+// COLISIÓN CON JUGADOR (oPlayer) — SIN PAQUETE DE RED
+// =========================================================================
+if (!ya_impacto && spawn_grace <= 0) {
+    var _player = instance_place(x, y, oPlayer);
+    if (instance_exists(_player) && _player.player_index != owner_slot) {
+        ya_impacto = true;
+        var _face = sign(dir);
+        var _dmg  = damage;
+        if (instance_exists(owner_inst) && variable_instance_exists(owner_inst, "atk")) { _dmg += owner_inst.atk; }
+        _player.recibir_dano(_dmg, _face, 10);
+        _player.paralizado_timer = max(_player.paralizado_timer, paralisis);
+        if (audio_exists(sfxRudeBuster_Hit)) audio_play_sound(sfxRudeBuster_Hit, 5, false); 
+        instance_create_depth(x,y,-9999,oRudeBusterHit);
+        instance_destroy();
+        exit;
     }
 }

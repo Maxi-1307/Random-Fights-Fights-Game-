@@ -221,7 +221,7 @@ if (_type == network_type_data) {
     }
 
     // ---------------------------------------------------------------------
-    // PAQUETE 5: PROYECTIL (CORREGIDO)
+    // PAQUETE 5: PROYECTIL (CON FLAG DE MAGIA)
     // ---------------------------------------------------------------------
     if (packet_id == 5) {
         var _px    = buffer_read(buff, buffer_f32);
@@ -231,6 +231,7 @@ if (_type == network_type_data) {
         var _pdmg  = buffer_read(buff, buffer_u16);
         var _pslot = buffer_read(buff, buffer_u8);
         var _pchar = buffer_read(buff, buffer_u8);
+        var _es_magia = buffer_read(buff, buffer_u8); // NUEVO
         var _es_mio = instance_exists(oPlayer) && (_pslot == oPlayer.player_index);
 
         if (!_es_mio) {
@@ -238,64 +239,66 @@ if (_type == network_type_data) {
             var _owner_rival = noone;
             if (ds_map_exists(clients_map, _pslot)) _owner_rival = clients_map[? _pslot];
 
-            // RUDE BUSTER (Susie)
-            if (_pchar == PERSONAJE.SUSIE) {
-                var _proj = instance_create_layer(_px, _py, "Instances", oRudeBuster);
-                if (instance_exists(_proj)) {
-                    _proj.sprite_index = sprRudeBuster_Wave;
-                    _proj.dir          = _pdir;
-                    _proj.spd          = _pspd;
-                    _proj.image_xscale = _pdir;
-                    _proj.damage       = _pdmg;
-                    _proj.owner_slot   = _pslot;
-                    _proj.owner_inst   = _owner_rival;
-                    _proj.paralisis    = 120;
+            if (_es_magia == 1) {
+                // --- ES MAGIA ---
+                if (_pchar == PERSONAJE.SUSIE) {
+                    var _proj = instance_create_layer(_px, _py, "Instances", oRudeBuster);
+                    if (instance_exists(_proj)) {
+                        _proj.sprite_index = sprRudeBuster_Wave;
+                        _proj.dir = _pdir;
+                        _proj.spd = _pspd;
+                        _proj.image_xscale = _pdir;
+                        _proj.damage = _pdmg;
+                        _proj.owner_slot = _pslot;
+                        _proj.owner_inst = _owner_rival;
+                        _proj.paralisis = 120;
+                    }
                 }
-            }
-            // ICE SHOCK (Noelle)
-            else if (_pchar == PERSONAJE.NOELLE) {
-                var _proj = instance_create_layer(_px, _py, "Instances", oIceShock);
-                if (instance_exists(_proj)) {
-                    _proj.dir          = _pdir;
-                    _proj.spd          = _pspd;
-                    _proj.image_xscale = _pdir;
-                    _proj.damage       = _pdmg;
-                    _proj.owner_slot   = _pslot;
-                    _proj.owner_inst   = _owner_rival;
-                    _proj.paralisis    = 120;
+                else if (_pchar == PERSONAJE.NOELLE) {
+                    var _proj = instance_create_layer(_px, _py, "Instances", oIceShock);
+                    if (instance_exists(_proj)) {
+                        _proj.dir = _pdir;
+                        _proj.spd = _pspd;
+                        _proj.image_xscale = _pdir;
+                        _proj.damage = _pdmg;
+                        _proj.owner_slot = _pslot;
+                        _proj.owner_inst = _owner_rival;
+                        _proj.paralisis = 120;
+                    }
                 }
-            }
-            // FIRE SHOCK (Ralsei)
-            else if (_pchar == PERSONAJE.RALSEI) {
-                if (_datos != noone && _datos.habilidades[1].tipo == HABILIDAD_MAGICA.FIRE_SHOCK) {
+                else if (_pchar == PERSONAJE.RALSEI) {
                     var _proj = instance_create_layer(_px, _py, "Instances", oFireShockProjectile);
                     if (instance_exists(_proj)) {
-                        _proj.dir          = _pdir;
-                        _proj.spd          = _pspd;
+                        _proj.dir = _pdir;
+                        _proj.spd = _pspd;
                         _proj.image_xscale = _pdir;
-                        _proj.damage       = _pdmg;
-                        _proj.owner_slot   = _pslot;
-                        _proj.owner_inst   = _owner_rival;
+                        _proj.damage = _pdmg;
+                        _proj.owner_slot = _pslot;
+                        _proj.owner_inst = _owner_rival;
                     }
-                } else {
-                    var _proj = instance_create_layer(_px, _py, "Instances", oProjectile);
-                    if (instance_exists(_proj)) {
+                }
+            } else {
+                // --- ES ATAQUE BÁSICO ---
+                var _proj = instance_create_layer(_px, _py, "Instances", oProjectile);
+                if (instance_exists(_proj)) {
+                    if (variable_struct_exists(_datos, "sprite_proyectil") && sprite_exists(_datos.sprite_proyectil)) {
+                        _proj.sprite_index = _datos.sprite_proyectil;
+                    } else if (sprite_exists(sprRalseiBullet)) {
                         _proj.sprite_index = sprRalseiBullet;
-                        _proj.dir          = _pdir;
-                        _proj.spd          = _pspd;
-                        _proj.image_xscale = _pdir;
-                        _proj.damage       = _pdmg;
-                        _proj.owner_slot   = _pslot;
-                        _proj.owner_id     = _pslot;
-                        _proj.owner_inst   = _owner_rival;
                     }
+                    _proj.dir = _pdir;
+                    _proj.spd = _pspd;
+                    _proj.image_xscale = _pdir;
+                    _proj.damage = _pdmg;
+                    _proj.owner_slot = _pslot;
+                    _proj.owner_inst = _owner_rival;
                 }
             }
         }
 
         if (server_socket >= 0) {
             var sender_sock = async_load[? "id"];
-            var relay_buff  = buffer_create(18, buffer_fixed, 1);
+            var relay_buff  = buffer_create(20, buffer_fixed, 1);
             buffer_seek(relay_buff, buffer_seek_start, 0);
             buffer_write(relay_buff, buffer_u8,  5);
             buffer_write(relay_buff, buffer_f32, _px);
@@ -305,13 +308,10 @@ if (_type == network_type_data) {
             buffer_write(relay_buff, buffer_u16, _pdmg);
             buffer_write(relay_buff, buffer_u8,  _pslot);
             buffer_write(relay_buff, buffer_u8,  _pchar);
+            buffer_write(relay_buff, buffer_u8,  _es_magia);
             for (var i = 0; i < ds_list_size(client_sockets); i++) {
                 var target_sock = ds_list_find_value(client_sockets, i);
                 if (target_sock == sender_sock) continue;
-                if (ds_map_exists(socket_to_slot, target_sock)) {
-                    var target_slot = socket_to_slot[? target_sock];
-                    if (target_slot == _pslot) continue;
-                }
                 network_send_packet(target_sock, relay_buff, buffer_tell(relay_buff));
             }
             buffer_delete(relay_buff);

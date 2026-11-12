@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Random Fights",
-    "path":"Random Fights.yyp",
+    "name":"Flowery",
+    "path":"folders/Sprites/Flowery.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

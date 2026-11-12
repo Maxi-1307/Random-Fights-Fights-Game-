@@ -28,8 +28,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"Random Fights",
-    "path":"Random Fights.yyp",
+    "name":"Susie",
+    "path":"folders/Sprites/Susie.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

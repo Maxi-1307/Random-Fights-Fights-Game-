@@ -27,8 +27,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"Random Fights",
-    "path":"Random Fights.yyp",
+    "name":"Kris",
+    "path":"folders/Sprites/Kris.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

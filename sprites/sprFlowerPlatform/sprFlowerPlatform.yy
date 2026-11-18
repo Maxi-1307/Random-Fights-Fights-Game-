@@ -1,8 +1,8 @@
 {
   "$GMSprite":"v2",
   "%Name":"sprFlowerPlatform",
-  "bboxMode":0,
-  "bbox_bottom":177,
+  "bboxMode":2,
+  "bbox_bottom":64,
   "bbox_left":0,
   "bbox_right":119,
   "bbox_top":42,
@@ -28,8 +28,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"Random Fights",
-    "path":"Random Fights.yyp",
+    "name":"Cliffs",
+    "path":"folders/Cliffs.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

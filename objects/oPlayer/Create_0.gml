@@ -49,7 +49,7 @@ pushback_fase   = 0;
 pushback_timer  = 0;
 pushback_dir    = 1;
 
-damage_sprite_frames = 30; 
+damage_sprite_frames = 30;
 damage_sprite_timer  = 0;
 sprite_idle_guardado = -1;
 doble_salto_usado    = false;
@@ -85,8 +85,8 @@ fb_oleadas_hechas = 0;
 recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
     if (state == ESTADO.HABILIDAD && escudo_activo) {
         var _face_escudo = sign(image_xscale);
-        var _viene_de_frente = (sign(_direccion) != _face_escudo); 
-        
+        var _viene_de_frente = (sign(_direccion) != _face_escudo);
+
         if (_viene_de_frente && _dano < 40) {
             exit;
         } else {
@@ -94,7 +94,7 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
             if (audio_exists(datos_personaje.habilidad_sfx_romper)) audio_play_sound(datos_personaje.habilidad_sfx_romper, 10, false);
         }
     }
-    
+
     if (state == ESTADO.HABILIDAD && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) {
         exit;
     }
@@ -166,9 +166,21 @@ omega_sfx_playing        = -1;
 omega_sfx_jarona_playing = -1;
 omega_sfx_fase           = 0;
 
+// ==========================================
+// [FIX] GLOBALES DE TECLADO — FALTABAN Y ROMPÍAN EL STEP
+// ==========================================
+if (!variable_global_exists("key_jump"))    global.key_jump    = vk_space;
+if (!variable_global_exists("key_attack"))  global.key_attack  = ord("X");
+if (!variable_global_exists("key_magic"))   global.key_magic   = ord("K");
+if (!variable_global_exists("key_ability")) global.key_ability = ord("V");
+if (!variable_global_exists("key_dash"))    global.key_dash    = vk_shift;
+if (!variable_global_exists("key_right"))   global.key_right   = vk_right;
+if (!variable_global_exists("key_left"))    global.key_left    = vk_left;
+
+// --- GLOBALES DE MANDO ---
 if (!variable_global_exists("gp_index")) global.gp_index = -1;
 
-if (!variable_global_exists("pad_jump"))    global.pad_jump = 0; 
+if (!variable_global_exists("pad_jump"))    global.pad_jump = 0;
 if (!variable_global_exists("pad_attack"))  global.pad_attack = 2;
 if (!variable_global_exists("pad_magic"))   global.pad_magic = 1;
 if (!variable_global_exists("pad_ability")) global.pad_ability = 3;
@@ -184,3 +196,6 @@ escudo_roto = false;
 habilidad_v_activa = false;
 depth = -50;
 depth_normal = depth;
+
+// --- NUEVA VARIABLE PARA ICE SHOCK ---
+congelado_timer = 0;

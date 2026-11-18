@@ -148,15 +148,14 @@ if (show_save_notification) {
     draw_set_color(c_yellow); draw_rectangle(_not_x, _not_y, _not_x + _not_w, _not_y + _not_h, true);
     
     // Texto dinámico dependiendo del modo
-    var _msg = (is_creating_host) ? "Tienes una IP de Host guardada." : "Tienes una IP de Join guardada.";
+    var _msg = (is_creating_host) ? "¿Usar la IP de Host guardada?" : "¿Usar la IP de Join guardada?";
     var _ip_mostrar = (is_creating_host) ? global.Saved_Host_IP : global.Saved_Join_IP;
     var _port_mostrar = (is_creating_host) ? global.Saved_Host_Port : global.Saved_Join_Port;
     
     draw_set_color(c_white); draw_text_transformed(60, _not_y + 40, _msg, 0.7, 0.7, 0);
     draw_set_color(c_aqua); draw_text_transformed(60, _not_y + 80, "IP: " + _ip_mostrar + " | PORT: " + _port_mostrar, 0.7, 0.7, 0);
-    draw_set_color(c_yellow); draw_text_transformed(60, _not_y + 120, "¿Usarla?", 0.8, 0.8, 0);
-    draw_set_color(c_white); draw_text_transformed(_not_x + 80, _not_y + 140, "[Z] SI", 0.8, 0.8, 0);
-    draw_text_transformed(_not_x + _not_w - 80, _not_y + 140, "[X] NO", 0.8, 0.8, 0);
+    draw_set_color(c_white); draw_text_transformed(_not_x - 20, _not_y + 140, "[Z] SI", 0.8, 0.8, 0);
+    draw_text_transformed(_not_x + _not_w - 60, _not_y + 140, "[X] NO", 0.8, 0.8, 0);
 }
 
 // ==========================================

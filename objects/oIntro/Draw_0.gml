@@ -48,10 +48,10 @@ if (fase == 3 || fase == 4) {
     
     if (_count > 0 && fase == 3) {
         draw_set_color(c_white);
-        draw_text_transformed(_cam_x + _cam_w/2 + (oPlayer.image_index * 10), _cam_y + _cam_h/2, string(_count), 1, 1, 0);
+        draw_text_transformed(_cam_x + _cam_w/2, _cam_y + _cam_h/2 - 60, string(_count), 1, 1, 0);
     } else {
         draw_set_color(c_red);
-        draw_text_transformed(_cam_x + _cam_w/2 + (oPlayer.image_index * 10), _cam_y + _cam_h/2, "FIGHT!", 1, 1, 0);
+        draw_text_transformed(_cam_x + _cam_w/2 , _cam_y + _cam_h/2 - 60, "FIGHT!", 1, 1, 0);
     }
 }
 

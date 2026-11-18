@@ -1,5 +1,5 @@
 // ==========================================
-// oLobbyNetwork - Async Networking (COMPLETO)
+// oLobbyNetwork - ASYNC NETWORKING (COMPLETO)
 // ==========================================
 var _type = async_load[? "type"];
 
@@ -221,7 +221,7 @@ if (_type == network_type_data) {
     }
 
     // ---------------------------------------------------------------------
-    // PAQUETE 5: PROYECTIL (CON FLAG DE MAGIA)
+    // PAQUETE 5: PROYECTIL
     // ---------------------------------------------------------------------
     if (packet_id == 5) {
         var _px    = buffer_read(buff, buffer_f32);
@@ -231,7 +231,7 @@ if (_type == network_type_data) {
         var _pdmg  = buffer_read(buff, buffer_u16);
         var _pslot = buffer_read(buff, buffer_u8);
         var _pchar = buffer_read(buff, buffer_u8);
-        var _es_magia = buffer_read(buff, buffer_u8); // NUEVO
+        var _es_magia = buffer_read(buff, buffer_u8);
         var _es_mio = instance_exists(oPlayer) && (_pslot == oPlayer.player_index);
 
         if (!_es_mio) {
@@ -240,7 +240,6 @@ if (_type == network_type_data) {
             if (ds_map_exists(clients_map, _pslot)) _owner_rival = clients_map[? _pslot];
 
             if (_es_magia == 1) {
-                // --- ES MAGIA ---
                 if (_pchar == PERSONAJE.SUSIE) {
                     var _proj = instance_create_layer(_px, _py, "Instances", oRudeBuster);
                     if (instance_exists(_proj)) {
@@ -278,7 +277,6 @@ if (_type == network_type_data) {
                     }
                 }
             } else {
-                // --- ES ATAQUE BÁSICO ---
                 var _proj = instance_create_layer(_px, _py, "Instances", oProjectile);
                 if (instance_exists(_proj)) {
                     if (variable_struct_exists(_datos, "sprite_proyectil") && sprite_exists(_datos.sprite_proyectil)) {
@@ -398,8 +396,8 @@ if (_type == network_type_data) {
         iniciar_muerte(dead_slot);
     }
 
-// ---------------------------------------------------------------------
-    // PAQUETE 11: HABILIDAD ESPECIAL (V) O MAGIA (Flower Bloom / Jarona) 
+    // ---------------------------------------------------------------------
+    // PAQUETE 11: HABILIDAD ESPECIAL (V) O MAGIA (Flower Bloom / Jarona)
     // ---------------------------------------------------------------------
     if (packet_id == 11) {
         var hab_slot = buffer_read(buff, buffer_u8);
@@ -419,9 +417,7 @@ if (_type == network_type_data) {
             }
             
             if (hab_es_magia == 1) {
-                // --- ES MAGIA (FLOWER BLOOM o JARONA) ---
                 if (hab_char == PERSONAJE.FLOWERY) {
-                    // Si la magia es FLOWER_BLOOM
                     if (_datos.habilidades[1].tipo == HABILIDAD_MAGICA.FLOWER_BLOOM) {
                         var _fb = instance_create_layer(hab_x, hab_y - 20, "Instances", oFlowerBloomHitbox);
                         if (instance_exists(_fb)) {
@@ -445,7 +441,6 @@ if (_type == network_type_data) {
                             _inst_rival.image_speed  = 1;
                         }
                     }
-                    // Si la magia es JARONA
                     else if (_datos.habilidades[2].tipo == HABILIDAD_MAGICA.JARONA) {
                         if (instance_exists(_inst_rival)) {
                             _inst_rival.state = ESTADO_RIVAL.HABILIDAD;
@@ -463,7 +458,6 @@ if (_type == network_type_data) {
                 }
             }
             else {
-                // --- ES HABILIDAD V (RAINBOW DASH, ESCUDO, ETC.) ---
                 if (instance_exists(_inst_rival)) {
                     if (_datos.habilidad_tipo == HABILIDAD.DEFENDER) {
                         _inst_rival.state = ESTADO_RIVAL.HABILIDAD;
@@ -476,7 +470,6 @@ if (_type == network_type_data) {
                         _inst_rival.image_speed = 0;
                     } 
                     else if (_datos.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) {
-                        // Rainbow Dash (AQUÍ SÍ SE CREAN LAS PLATAFORMAS)
                         _inst_rival.state = ESTADO_RIVAL.HABILIDAD;
                         _inst_rival.habilidad_v_activa = true;
                         _inst_rival.sprite_index = _datos.habilidad_sprite;
@@ -537,7 +530,6 @@ if (_type == network_type_data) {
             buffer_delete(relay_buff);
         }
     }
-
 
     // ---------------------------------------------------------------------
     // PAQUETE 12: SYNC SHIELD HP
@@ -672,7 +664,7 @@ if (_type == network_type_data) {
     // PAQUETE 17: HABILIDAD MÁGICA
     // ---------------------------------------------------------------------
     if (packet_id == 17) {
-var hm_slot      = buffer_read(buff, buffer_u8);
+        var hm_slot      = buffer_read(buff, buffer_u8);
         var hm_tipo      = buffer_read(buff, buffer_u8);
         var hm_x         = buffer_read(buff, buffer_f32);
         var hm_y         = buffer_read(buff, buffer_f32);
@@ -1029,8 +1021,8 @@ var hm_slot      = buffer_read(buff, buffer_u8);
         }
     }
 
-// ---------------------------------------------------------------------
-    // PAQUETE 28: DAÑO DIRECTO (Corregido para empujar)
+    // ---------------------------------------------------------------------
+    // PAQUETE 28: DAÑO DIRECTO
     // ---------------------------------------------------------------------
     if (packet_id == 28) {
         if (server_socket < 0) exit;
@@ -1348,7 +1340,6 @@ var hm_slot      = buffer_read(buff, buffer_u8);
 
         if (server_socket >= 0) {
             var sender_sock = async_load[? "id"];
-            // 16 bytes para el Relay
             var relay_buff  = buffer_create(16, buffer_fixed, 1);
             buffer_seek(relay_buff, buffer_seek_start, 0);
             buffer_write(relay_buff, buffer_u8,  37);
@@ -1357,6 +1348,75 @@ var hm_slot      = buffer_read(buff, buffer_u8);
             buffer_write(relay_buff, buffer_u16, sy_index);
             buffer_write(relay_buff, buffer_f32, sy_spd);
             buffer_write(relay_buff, buffer_s8,  sy_xscl);
+            for (var i = 0; i < ds_list_size(client_sockets); i++) {
+                var target_sock = ds_list_find_value(client_sockets, i);
+                if (target_sock == sender_sock) continue;
+                network_send_packet(target_sock, relay_buff, buffer_tell(relay_buff));
+            }
+            buffer_delete(relay_buff);
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // PAQUETE 40: CREAR EFECTO DE ATAQUE (VISUAL)
+    // ---------------------------------------------------------------------
+    if (packet_id == 40) {
+        var _ex   = buffer_read(buff, buffer_f32);
+        var _ey   = buffer_read(buff, buffer_f32);
+        var _char = buffer_read(buff, buffer_u8);
+        
+        var _spr = -1;
+        if (_char == PERSONAJE.RALSEI) _spr = sprAttackEffectRalsei;
+        else if (_char == PERSONAJE.NOELLE) _spr = sprAttackEffectRalsei;
+        else if (_char == PERSONAJE.KRIS) _spr = sprAttackEffectKris;
+        else if (_char == PERSONAJE.SUSIE) _spr = sprAttackEffectSusie;
+        else if (_char == PERSONAJE.FLOWERY) _spr = sprAttackEffectFlowery;
+        
+        if (_spr != -1) {
+            var _efecto = instance_create_layer(_ex, _ey, "Instances", oAttackEffect);
+            if (instance_exists(_efecto)) {
+                _efecto.sprite_index = _spr;
+                _efecto.sigue_rival = false;
+            }
+        }
+        
+        if (server_socket >= 0) {
+            var sender_sock = async_load[? "id"];
+            var relay_buff  = buffer_create(10, buffer_fixed, 1);
+            buffer_seek(relay_buff, buffer_seek_start, 0);
+            buffer_write(relay_buff, buffer_u8,  40);
+            buffer_write(relay_buff, buffer_f32, _ex);
+            buffer_write(relay_buff, buffer_f32, _ey);
+            buffer_write(relay_buff, buffer_u8,  _char);
+            for (var i = 0; i < ds_list_size(client_sockets); i++) {
+                var target_sock = ds_list_find_value(client_sockets, i);
+                if (target_sock == sender_sock) continue;
+                network_send_packet(target_sock, relay_buff, buffer_tell(relay_buff));
+            }
+            buffer_delete(relay_buff);
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // PAQUETE 41: CONGELADO (ICE SHOCK)
+    // ---------------------------------------------------------------------
+    if (packet_id == 41) {
+        var cg_slot = buffer_read(buff, buffer_u8);
+        var cg_dur  = buffer_read(buff, buffer_u16);
+        if (instance_exists(oPlayer) && oPlayer.player_index == cg_slot) {
+            oPlayer.congelado_timer = cg_dur;
+        }
+        if (ds_map_exists(clients_map, cg_slot)) {
+            var _r = clients_map[? cg_slot];
+            if (instance_exists(_r)) _r.congelado_timer = cg_dur;
+        }
+        if (server_socket >= 0) {
+            var sender_sock = async_load[? "id"];
+            var relay_buff = buffer_create(4, buffer_fixed, 1);
+            buffer_seek(relay_buff, buffer_seek_start, 0);
+            buffer_write(relay_buff, buffer_u8, 41);
+            buffer_write(relay_buff, buffer_u8, cg_slot);
+            buffer_write(relay_buff, buffer_u16, cg_dur);
             for (var i = 0; i < ds_list_size(client_sockets); i++) {
                 var target_sock = ds_list_find_value(client_sockets, i);
                 if (target_sock == sender_sock) continue;

@@ -5,7 +5,7 @@
 owner_slot = -1;
 owner_inst = noone;
 
-hp_max = 25;
+hp_max = 15;
 hp     = hp_max;
 
 dir_x = 1;

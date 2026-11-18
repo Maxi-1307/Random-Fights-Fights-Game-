@@ -1,13 +1,16 @@
 {
   "$GMObject":"",
   "%Name":"oFlowerPlatform",
-  "eventList":[],
+  "eventList":[
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+  ],
   "managed":true,
   "name":"oFlowerPlatform",
   "overriddenProperties":[],
   "parent":{
-    "name":"Random Fights",
-    "path":"Random Fights.yyp",
+    "name":"Cliffs",
+    "path":"folders/Cliffs.yy",
   },
   "parentObjectId":{
     "name":"oFloor",

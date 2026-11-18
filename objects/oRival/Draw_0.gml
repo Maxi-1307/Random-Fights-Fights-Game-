@@ -105,13 +105,3 @@ draw_text_transformed(_flecha_x + 1, _flecha_y - 6, "P" + string(player_index), 
 
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
-
-var _bar_w = 32;
-var _bar_h = 4;
-var _bar_x = x - (_bar_w / 2);
-var _bar_y = y - 35;
-
-draw_rectangle_color(_bar_x, _bar_y, _bar_x + _bar_w, _bar_y + _bar_h, c_black, c_black, c_black, c_black, false);
-
-var _hp_percent = max(0, hp / max_hp);
-draw_rectangle_color(_bar_x, _bar_y, _bar_x + (_bar_w * _hp_percent), _bar_y + _bar_h, c_lime, c_lime, c_green, c_green, false);

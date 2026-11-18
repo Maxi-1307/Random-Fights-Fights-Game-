@@ -1,13 +1,6 @@
 // ==========================================
-// oRival - STEP (CORREGIDO)
+// oRival - STEP (CORREGIDO con gravedad)
 // ==========================================
-
-// Desactivamos la animación local. La red nos manda el frame exacto.
-if (instance_exists(oNetwork)) {
-    image_speed = 0;
-}
-
-
 if (damage_sprite_timer > 0) {
     damage_sprite_timer--;
 
@@ -31,6 +24,13 @@ if (damage_sprite_timer > 0) {
     if (invuln_timer > 0) invuln_timer--;
     if (invuln_timer > 0) visible = ((invuln_timer div 4) mod 2 == 0);
     else visible = true;
+
+    // [FIX] Aplicar gravedad y movimiento vertical también en damage
+    v_speed += grav;
+    if (place_meeting(x, y + v_speed, oFloor)) {
+        while (!place_meeting(x, y + sign(v_speed), oFloor)) y += sign(v_speed);
+        v_speed = 0;
+    } else y += v_speed;
 
     x_prev = x;
     y_prev = y;
@@ -64,11 +64,11 @@ if (invuln_timer > 0) invuln_timer--;
 if (quemadura_timer > 0) {
     quemadura_timer--;
     quemadura_tick_timer--;
-    
+
     if (quemadura_tick_timer <= 0) {
         hp = max(0, hp - quemadura_dano);
         flash_timer = 12;
-        
+
         for (var i = 0; i < 3; i++) {
             var _flama = instance_create_layer(x + random_range(-10, 10), y - 30, "Instances", oFireShockEmber);
             if (instance_exists(_flama)) {
@@ -76,7 +76,7 @@ if (quemadura_timer > 0) {
                 _flama.h_speed = random_range(-2, 2);
             }
         }
-        
+
         if (hp <= 0 && !estado_muerte) {
             hp = 0;
             if (instance_exists(oNetwork)) {
@@ -84,34 +84,48 @@ if (quemadura_timer > 0) {
                 else if (oNetwork.socket >= 0) oNetwork.avisar_muerte(player_index);
             }
         }
-        
+
         quemadura_tick_timer = 60;
     }
 }
 
-// --- PARÁLISIS (CORREGIDO) ---
+// --- PARÁLISIS ---
 if (paralizado_timer > 0) {
     paralizado_timer--;
     if (sprite_exists(datos_personaje.sprite_idle)) sprite_index = datos_personaje.sprite_idle;
-    image_speed = 0; // Detiene la animación de daño durante la parálisis
+    image_speed = 0;
     if (flash_timer > 0) flash_timer--;
     if (invuln_timer > 0) visible = ((invuln_timer div 4) mod 2 == 0);
     else visible = true;
+
+    // [FIX] Aplicar gravedad incluso en parálisis
+    v_speed += grav;
+    if (place_meeting(x, y + v_speed, oFloor)) {
+        while (!place_meeting(x, y + sign(v_speed), oFloor)) y += sign(v_speed);
+        v_speed = 0;
+    } else y += v_speed;
+
+    // Pushback horizontal también en parálisis
+    if (abs(h_speed_push) > 0.1) {
+        if (!place_meeting(x + h_speed_push, y, oFloor)) x += h_speed_push;
+        else h_speed_push = 0;
+        h_speed_push = lerp(h_speed_push, 0, 0.25);
+    } else h_speed_push = 0;
+
     x_prev = x;
     y_prev = y;
-    
-    // --- NUEVO: RESTAURAR AL SALIR DE LA PARÁLISIS ---
+
     if (paralizado_timer <= 0) {
-        image_speed = 1; // Restaura la animación
+        image_speed = 1;
         damage_sprite_timer = 0;
         sprite_idle_guardado = -1;
-        
+
         if (state != ESTADO_RIVAL.HABILIDAD && state != ESTADO_RIVAL.HIDE) {
             state = ESTADO_RIVAL.NORMAL;
             sprite_index = datos_personaje.sprite_idle;
         }
     }
-    
+
     exit;
 }
 
@@ -119,6 +133,12 @@ if (magia_activa_timer > 0) magia_activa_timer--;
 
 switch (state) {
     case ESTADO_RIVAL.NORMAL:
+        // --- LÓGICA DE CONGELADO ---
+        var _vel_normal = datos_personaje.spd;
+        if (congelado_timer > 0) {
+            _vel_normal *= 0.5;
+        }
+
         if (dash_timer > 0) {
             dash_timer--;
             if (variable_struct_exists(datos_personaje, "sprite_dash")
@@ -148,12 +168,12 @@ switch (state) {
             hitbox_creada = false;
             ataque_por_red = false;
         }
-		var _lampara = instance_place(x, y, oTvLight);
-		if (instance_exists(_lampara)) {
-		    var _dir = sign(_lampara.x - x);
-		    if (_dir == 0) _dir = image_xscale;
-		    _lampara.swing_vel += _dir * _lampara.swing_empuje;
-		}
+        var _lampara = instance_place(x, y, oTvLight);
+        if (instance_exists(_lampara)) {
+            var _dir = sign(_lampara.x - x);
+            if (_dir == 0) _dir = image_xscale;
+            _lampara.swing_vel += _dir * _lampara.swing_empuje;
+        }
         break;
 
     case ESTADO_RIVAL.REGENERANDO:
@@ -165,14 +185,14 @@ switch (state) {
 
         if (datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) {
             invuln_timer = max(invuln_timer, 2);
-            
+
             if (flowery_fase == 0) {
                 h_speed = 0; v_speed = 0;
-                grav = 0; 
+                grav = 0;
                 sprite_index = datos_personaje.habilidad_sprite;
                 mask_index = datos_personaje.habilidad_sprite;
                 image_speed = 1;
-                
+
                 flowery_prep_timer++;
                 if (flowery_prep_timer >= 60) {
                     flowery_fase = 1;
@@ -184,24 +204,24 @@ switch (state) {
             } else if (flowery_fase == 1) {
                 sprite_index = datos_personaje.habilidad_anim;
                 mask_index = datos_personaje.habilidad_anim;
-                
+
                 grav = 0;
                 v_speed = 0;
-                h_speed = 0; 
-                
+                h_speed = 0;
+
                 var _step_x = flowery_rush_dir * flowery_velocidad_carrera;
-                
+
                 var _check_x = x + _step_x;
                 var _check_y = y - 16;
-                
+
                 var _hay_pared = false;
-                
+
                 var _hit_floor = collision_rectangle(
                     _check_x - (sprite_get_width(sprite_index) * 0.5), _check_y - 16,
                     _check_x + (sprite_get_width(sprite_index) * 0.5), _check_y + 16,
                     oFloor, false, true
                 );
-                
+
                 if (instance_exists(_hit_floor)) {
                     if (_hit_floor.object_index == oFloor) {
                         _hay_pared = true;
@@ -222,7 +242,7 @@ switch (state) {
                     flowery_trail_y = [];
                     break;
                 }
-                         
+
                 flowery_trail_timer++;
                 if (flowery_trail_timer >= 2) {
                     flowery_trail_timer = 0;
@@ -266,7 +286,7 @@ switch (state) {
             mask_index = datos_personaje.habilidad_sprite;
             image_index = datos_personaje.escudo_frame;
             image_speed = 0;
-            
+
             if (escudo_roto) {
                 state = ESTADO_RIVAL.NORMAL;
                 escudo_activo = false;
@@ -281,7 +301,7 @@ switch (state) {
 
         if (datos_personaje.habilidad_tipo == HABILIDAD.PUSHBACK) {
             if (pushback_fase == 1) {
-                depth = -100; 
+                depth = -100;
                 if (sprite_exists(datos_personaje.habilidad_anim)) {
                     sprite_index = datos_personaje.habilidad_anim;
                 }
@@ -370,6 +390,7 @@ switch (state) {
         break;
 }
 
+// Pushback horizontal
 if (abs(h_speed_push) > 0.1) {
     if (!place_meeting(x + h_speed_push, y, oFloor)) x += h_speed_push;
     else {
@@ -379,6 +400,18 @@ if (abs(h_speed_push) > 0.1) {
     h_speed_push = lerp(h_speed_push, 0, 0.25);
 } else h_speed_push = 0;
 
+// [FIX] GRAVEDAD Y MOVIMIENTO VERTICAL (indispensable para la parábola del JARONA)
+if (state != ESTADO_RIVAL.OMEGA_POWERUP && state != ESTADO_RIVAL.OMEGA_JARONA && state != ESTADO_RIVAL.OMEGA_DEFLECT) {
+    v_speed += grav;
+
+    if (place_meeting(x, y + v_speed, oFloor)) {
+        while (!place_meeting(x, y + sign(v_speed), oFloor)) y += sign(v_speed);
+        v_speed = 0;
+    } else {
+        y += v_speed;
+    }
+}
+
 if (flash_timer > 0) flash_timer--;
 
 with (oTvPlatform) {
@@ -386,7 +419,7 @@ with (oTvPlatform) {
         other.y += (y - y_anterior);
         if (y < y_anterior) {
             other.y = bbox_top - (other.bbox_bottom - other.y);
-            other.v_speed = 0; 
+            other.v_speed = 0;
         }
     }
 }

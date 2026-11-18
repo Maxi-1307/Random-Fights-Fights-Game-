@@ -30,11 +30,8 @@ function obtener_datos_personaje(_id) {
                 habilidad_tipo:     HABILIDAD.DEFENDER,
                 habilidad_cooldown: 300,
                 habilidad_sprite:   sprKrisDefend,
-                habilidad_hp:       0,
-                habilidad_duracion: 0,
-                habilidad_anim:     sprKrisDefend,
-                habilidad_sfx_inicio: sfxJump,
-                habilidad_sfx_romper: sfxHurt,
+                habilidad_hp:       0, habilidad_duracion: 0, habilidad_anim:     sprKrisDefend,
+                habilidad_sfx_inicio: sfxJump, habilidad_sfx_romper: sfxHurt,
                 escudo_frame: 5, escudo_ancho_extra: 16, escudo_alto_extra: 16,
                 sprite_card: -1, sprite_pose: sprKrisAct, color_ui: make_colour_rgb(0, 150, 255), icono_index: 0, sfx_intro: sfxJump,
                 omega_trail_count: 0, omega_trail_x: [], omega_trail_y: [], omega_trail_interval: 1, omega_trail_alpha_max: 0, omega_hue_velocidad: 1,
@@ -61,14 +58,8 @@ function obtener_datos_personaje(_id) {
                 spd: 3.4, max_hp: 140, offset_flecha_x: 0, offset_flecha_y: -58,
                 sfx_ataque: [sfxHit],
                 habilidad_tipo:     HABILIDAD.PUSHBACK,
-                habilidad_cooldown: 300,
-                habilidad_sprite:   sprSusiePushback,
-                habilidad_hp:       0,
-                habilidad_duracion: 0,
-                habilidad_anim:     sprSusiePushback,
-                habilidad_sprite_throw: sprSusieThrow,
-                habilidad_sfx_inicio: sfxHit, habilidad_sfx_romper: -1,
-                escudo_frame: 0, escudo_ancho_extra: 0, escudo_alto_extra: 0,
+                habilidad_cooldown: 300, habilidad_sprite:   sprSusiePushback, habilidad_hp:       0, habilidad_duracion: 0, habilidad_anim:     sprSusiePushback, habilidad_sprite_throw: sprSusieThrow,
+                habilidad_sfx_inicio: sfxHit, habilidad_sfx_romper: -1, escudo_frame: 0, escudo_ancho_extra: 0, escudo_alto_extra: 0,
                 sprite_card: -1, sprite_pose: sprSusie_Laugh, color_ui: make_colour_rgb(255, 0, 150), icono_index: 1, sfx_intro: sfxSusieLaugh,
                 omega_trail_count: 0, omega_trail_x: [], omega_trail_y: [], omega_trail_interval: 1, omega_trail_alpha_max: 0, omega_hue_velocidad: 1,
                 omega_spr_powerup: -1, omega_spr_jarona: -1, omega_spr_deflect: -1, omega_ovl_powerup: -1, omega_ovl_jarona: -1, omega_ovl_deflect: -1,
@@ -103,7 +94,7 @@ function obtener_datos_personaje(_id) {
                 omega_spd_h: 0, omega_spd_v: 0, omega_dano_contacto: 0, omega_empuje_contacto: 0, omega_empuje_parry: 0, omega_costo_mp: 0,
                 habilidades: [
                     { tipo: HABILIDAD_MAGICA.HEAL_PRAYER, costo_mp: 32, curacion_hp: 40, dano: 0, duracion_paralisis: 0, sprite_pray: sprRalseiPray, sprite_cast: sprRalseiCast, frame_efecto: 8, sfx: [sfxHeal] },
-                    { tipo: HABILIDAD_MAGICA.FIRE_SHOCK, costo_mp: 48, curacion_hp: 0, dano: 30, duracion_paralisis: 300, sprite_pray: sprRalseiAttack, sprite_cast: -1, frame_efecto: 5, sfx: [sfxSpell], fire_dano_quemadura: 9, fire_duracion_quemadura: 180, fire_frecuencia_tick: 60, fire_spr_texto: sprTextBurnt, fire_spr_explosion: sprExplosion, fire_spr_flama: sprFire, fire_spr_flama_shock: sprFireShock },
+                    { tipo: HABILIDAD_MAGICA.FIRE_SHOCK, costo_mp: 48, curacion_hp: 0, dano: 20, duracion_paralisis: 300, sprite_pray: sprRalseiAttack, sprite_cast: -1, frame_efecto: 5, sfx: [sfxSpell], fire_dano_quemadura: 8, fire_duracion_quemadura: 180, fire_frecuencia_tick: 60, fire_spr_texto: sprTextBurnt, fire_spr_explosion: sprExplosion, fire_spr_flama: sprFire, fire_spr_flama_shock: sprFireShock },
                     { tipo: HABILIDAD_MAGICA.NINGUNA, costo_mp: 0, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: -1, sprite_cast: -1, frame_efecto: 0, sfx: [] },
                     { tipo: HABILIDAD_MAGICA.NINGUNA, costo_mp: 0, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: -1, sprite_cast: -1, frame_efecto: 0, sfx: [] }
                 ]
@@ -123,14 +114,31 @@ function obtener_datos_personaje(_id) {
                 habilidad_tipo:     HABILIDAD.ESCUDO,
                 habilidad_cooldown: 300, habilidad_sprite:   sprNoelle_Shield, habilidad_hp:       50, habilidad_duracion: 300, habilidad_anim:     sprNoelle_Defending,
                 habilidad_sfx_inicio: sfxSpell, habilidad_sfx_romper: -1, escudo_frame: 0, escudo_ancho_extra: 0, escudo_alto_extra: 0,
-                sprite_card: -1, sprite_pose: sprNoelleIntro, color_ui: make_colour_rgb(255, 255, 100), icono_index: 3, sfx_intro: sfxSelect,
+                sprite_card: -1, sprite_pose: sprNoelleIntro, color_ui: make_colour_rgb(255, 255, 100), icono_index: 3, sfx_intro: sfxNoelleScream,
                 omega_trail_count: 0, omega_trail_x: [], omega_trail_y: [], omega_trail_interval: 1, omega_trail_alpha_max: 0, omega_hue_velocidad: 1,
                 omega_spr_powerup: -1, omega_spr_jarona: -1, omega_spr_deflect: -1, omega_ovl_powerup: -1, omega_ovl_jarona: -1, omega_ovl_deflect: -1,
                 omega_sfx_inicio: -1, omega_sfx_jarona: -1, omega_duracion: 0, omega_windup_parpadeo: 0, omega_parry_frames: 0,
                 omega_spd_h: 0, omega_spd_v: 0, omega_dano_contacto: 0, omega_empuje_contacto: 0, omega_empuje_parry: 0, omega_costo_mp: 0,
 				habilidades: [
 				    { tipo: HABILIDAD_MAGICA.HEAL_PRAYER, costo_mp: 32, curacion_hp: 25, dano: 0, duracion_paralisis: 0, sprite_pray: sprNoellePray, sprite_cast: sprNoelleCast, frame_efecto: 8, sfx: [sfxHeal] },
-				    { tipo: HABILIDAD_MAGICA.ICE_SHOCK, costo_mp: 40, curacion_hp: 0, dano: 35, duracion_paralisis: 120, sprite_pray: sprNoellePray, sprite_cast: -1, frame_efecto: 8, sfx: [sfxSpell] },
+				    { 
+				        tipo: HABILIDAD_MAGICA.ICE_SHOCK, 
+				        costo_mp: 40, 
+				        curacion_hp: 0, 
+				        dano: 35, 
+				        duracion_paralisis: 120, 
+				        sprite_pray: sprNoellePray, 
+				        sprite_cast: -1, 
+				        frame_efecto: 8, 
+				        sfx: [sfxSpell],
+				        // --- DATOS CRUCIALES DEL ICE SHOCK ---
+				        ice_paralisis_frames: 120,
+				        ice_congelado_frames: 300,
+				        ice_ralentizacion: 0.5,
+				        ice_spr_efecto_frozen: sprTextFreeze,
+				        ice_spr_texto_frozen: sprTextFrozen,
+				        ice_spr_overlay_hielo: sprSnow
+				    },
 				    { tipo: HABILIDAD_MAGICA.NINGUNA, costo_mp: 0, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: -1, sprite_cast: -1, frame_efecto: 0, sfx: [] },
 				    { tipo: HABILIDAD_MAGICA.NINGUNA, costo_mp: 0, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: -1, sprite_cast: -1, frame_efecto: 0, sfx: [] }
 				]
@@ -162,33 +170,15 @@ function obtener_datos_personaje(_id) {
 
                 habilidades: [
                     { tipo: HABILIDAD_MAGICA.OMEGA_FLOWERY, costo_mp: 60, curacion_hp: 0, dano: 12, duracion_paralisis: 0, sprite_pray: sprFlowery_OmegaFlowery_PowerUp, sprite_cast: -1, frame_efecto: 0, sfx: [sfxFlowery_OmegaFlowery, sfxFlowery_LastJarona] },
-                    
-                    // FLOWER BLOOM (C + ARRIBA)
                     { 
                         tipo: HABILIDAD_MAGICA.FLOWER_BLOOM, costo_mp: 30, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: sprFloweryBlow, sprite_cast: -1, frame_efecto: 10, sfx: [sfxPrismBlow],
                         dano_tick:         15, frecuencia_tick:   60, duracion_oleadas:  5       
                     },
-
-                    // JARONA (C + ABAJO)
                     {
                         tipo: HABILIDAD_MAGICA.JARONA,
-                        costo_mp: 40,
-                        curacion_hp: 0,
-                        dano: 15,
-                        duracion_paralisis: 60,
-                        sprite_pray: sprFloweryPunch, 
-                        sprite_cast: -1,
-                        frame_efecto: 5,
-                        sfx: [sfxFlowery_Jarona],
-                        
-                        // DATOS CRUCIALES DEL JARONA
-                        jarona_distancia_total: 150,     
-                        jarona_velocidad: 15,            
-                        jarona_empuje_x: 12,             
-                        jarona_empuje_y: -8,             
-                        jarona_dano: 20                  
+                        costo_mp: 40, curacion_hp: 0, dano: 15, duracion_paralisis: 60, sprite_pray: sprFloweryPunch, sprite_cast: -1, frame_efecto: 5, sfx: [sfxFlowery_Jarona],
+                        jarona_distancia_total: 150, jarona_velocidad: 15, jarona_empuje_x: 12, jarona_empuje_y: -8, jarona_dano: 20                  
                     },
-                    
                     { tipo: HABILIDAD_MAGICA.NINGUNA, costo_mp: 0, curacion_hp: 0, dano: 0, duracion_paralisis: 0, sprite_pray: -1, sprite_cast: -1, frame_efecto: 0, sfx: [] }
                 ]
             };

@@ -69,7 +69,7 @@ function enviar_ataque(_slot, _char_id, _combo, _target_slot, _dir) {
 }
 
 enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id, _es_magia = false) {
-    var _buffer = buffer_create(20, buffer_fixed, 1); // Aumentar a 20 bytes
+    var _buffer = buffer_create(20, buffer_fixed, 1);
     buffer_seek(_buffer, buffer_seek_start, 0);
     buffer_write(_buffer, buffer_u8,  5);
     buffer_write(_buffer, buffer_f32, _x);
@@ -79,7 +79,7 @@ enviar_proyectil = function(_x, _y, _dir, _spd, _dmg, _slot, _char_id, _es_magia
     buffer_write(_buffer, buffer_u16, _dmg);
     buffer_write(_buffer, buffer_u8,  _slot);
     buffer_write(_buffer, buffer_u8,  _char_id);
-    buffer_write(_buffer, buffer_u8,  (_es_magia ? 1 : 0)); // NUEVO
+    buffer_write(_buffer, buffer_u8,  (_es_magia ? 1 : 0));
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), _buffer, buffer_tell(_buffer));
@@ -188,7 +188,7 @@ enviar_graze = function(_slot, _x, _y) {
 }
 
 enviar_habilidad_magica = function(_slot, _tipo, _x, _y, _hp, _mp, _es_inicio, _curado) {
-    var buff = buffer_create(24, buffer_fixed, 1); // 24 bytes por seguridad
+    var buff = buffer_create(24, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8,  17);
     buffer_write(buff, buffer_u8,  _slot);
@@ -278,10 +278,11 @@ respawnar_jugador = function(_slot, _char_id) {
             paralizado_timer = 0;
             quemadura_timer = 0;
             quemadura_tick_timer = 0;
-            damage_sprite_timer = 0; // Quita el estado de "Hurt" (daño)
+            congelado_timer = 0;
+            damage_sprite_timer = 0;
             sprite_idle_guardado = -1;
             flash_timer = 0;
-            image_speed = 1; // Restaura la animación
+            image_speed = 1;
             
             // Restaurar control de ataque
             puedo_atacar = true;
@@ -296,7 +297,7 @@ respawnar_jugador = function(_slot, _char_id) {
             if (instance_exists(fb_hitbox)) instance_destroy(fb_hitbox);
             fb_hitbox = noone;
             
-            // Cancelar Omega Flowery si estaba activo
+            // Cancelar Omega Flowery
             omega_timer = 0;
             omega_parpadeo_timer = 0;
             omega_parry_timer = 0;
@@ -362,6 +363,22 @@ enviar_paralisis = function(_slot, _duracion) {
     }
     buffer_delete(buff);
 }
+
+enviar_congelado = function(_slot, _duracion) {
+    var buff = buffer_create(4, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8, 41);
+    buffer_write(buff, buffer_u8, _slot);
+    buffer_write(buff, buffer_u16, _duracion);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+};
 
 enviar_piruette = function(_slot, _efecto) {
     var buff = buffer_create(3, buffer_fixed, 1);
@@ -599,7 +616,6 @@ enviar_quemadura = function(_slot, _dano, _duracion, _frecuencia) {
 }
 
 enviar_sync_sprite = function(_slot, _spr, _index, _spd, _xscl) {
-    // Usamos 16 bytes para estar seguros y evitar errores de lectura
     var buff = buffer_create(16, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
     buffer_write(buff, buffer_u8, 37);
@@ -608,6 +624,23 @@ enviar_sync_sprite = function(_slot, _spr, _index, _spd, _xscl) {
     buffer_write(buff, buffer_u16, _index);
     buffer_write(buff, buffer_f32, _spd);
     buffer_write(buff, buffer_s8, _xscl);
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, buff, buffer_tell(buff));
+    }
+    buffer_delete(buff);
+};
+
+enviar_efecto_ataque = function(_x, _y, _char_id) {
+    var buff = buffer_create(10, buffer_fixed, 1);
+    buffer_seek(buff, buffer_seek_start, 0);
+    buffer_write(buff, buffer_u8,  40);
+    buffer_write(buff, buffer_f32, _x);
+    buffer_write(buff, buffer_f32, _y);
+    buffer_write(buff, buffer_u8,  _char_id);
     if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
         for (var i = 0; i < ds_list_size(client_sockets); i++) {
             network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));

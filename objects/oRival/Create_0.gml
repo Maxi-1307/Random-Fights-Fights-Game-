@@ -53,7 +53,10 @@ pushback_dir = 1;
 damage_sprite_frames = 10;
 damage_sprite_timer  = 0;
 sprite_idle_guardado = -1;
+// ... (todas tus variables existentes)
 
+// --- NUEVA VARIABLE PARA ICE SHOCK ---
+congelado_timer = 0;
 escudo_activo = false;
 escudo_roto = false;
 habilidad_v_activa = false;

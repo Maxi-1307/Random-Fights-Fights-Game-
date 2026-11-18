@@ -23,7 +23,7 @@ mapas_disponibles = [
     { nombre: "Cyber Field", sprite: sprCyberFieldPreview, room_destino: CyberField},   
     { nombre: "Tv World",    sprite: sprTvWorldPreview, room_destino: TvWorld } ,
     { nombre: "Dark Sanctuary",    sprite: sprDarkSanctuaryPreview, room_destino: Dark_Sanctuary } ,
-	{ nombre: "The Cliffs",    sprite: sprFlowerPlatform, room_destino: Room11 } 
+	{ nombre: "The Cliffs",    sprite: sprFlowerPlatform, room_destino: Cliffs } 
 ];
 
 sync_timer = 0;

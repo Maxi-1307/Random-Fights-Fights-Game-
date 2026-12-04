@@ -78,9 +78,24 @@ if (_type == network_type_data) {
             }
 
             if (instance_exists(inst)) {
-                inst.x = rival_x;
-                inst.y = rival_y;
-                inst.image_xscale = rival_xscale;
+				if (!inst.estado_muerte) {
+				    if (inst.net_has_sample) {
+				        var _raw_vx = (rival_x - inst.net_last_x) / 3;
+				        var _raw_vy = (rival_y - inst.net_last_y) / 3;
+				        _raw_vx = clamp(_raw_vx, -20, 20);
+				        _raw_vy = clamp(_raw_vy, -20, 20);
+				        inst.net_vx = lerp(inst.net_vx, _raw_vx, 0.6);
+				        inst.net_vy = lerp(inst.net_vy, _raw_vy, 0.6);
+				    }
+				    inst.net_last_x = rival_x;
+				    inst.net_last_y = rival_y;
+				    inst.net_has_sample = true;
+				    inst.net_extrap_frames = 0;
+
+				    inst.target_x = rival_x;
+				    inst.target_y = rival_y;
+				    inst.image_xscale = rival_xscale;
+				}
 
                 if (inst.character_id != rival_char) {
                     inst.character_id = rival_char;
@@ -126,26 +141,24 @@ if (_type == network_type_data) {
         }
     }
 
-    // ---------------------------------------------------------------------
-    // PAQUETE 2: CONFIGURACIÓN
-    // ---------------------------------------------------------------------
-    if (packet_id == 2 && socket >= 0) {
-        var my_slot = buffer_read(buff, buffer_u8);
-        var my_char = buffer_read(buff, buffer_u8);
-        if (instance_exists(oPlayer)) {
-            oPlayer.player_index    = my_slot;
-            oPlayer.character_id    = my_char;
-            oPlayer.datos_personaje = obtener_datos_personaje(my_char);
-            oPlayer.max_hp          = oPlayer.datos_personaje.max_hp;
-            oPlayer.hp              = oPlayer.max_hp;
-            oPlayer.mp              = 0;
-            oPlayer.vidas           = 3;
-            if (variable_instance_exists(oPlayer, "inst_graze")
-                && instance_exists(oPlayer.inst_graze)) {
-                oPlayer.inst_graze.owner_slot = my_slot;
-            }
-        }
-    }
+		if (packet_id == 2 && socket >= 0) {
+		    var _slot = buffer_read(buff, buffer_u8);
+		    var _char = buffer_read(buff, buffer_u8);
+		    my_slot = _slot;
+		    if (instance_exists(oPlayer)) {
+		        oPlayer.player_index    = _slot;
+		        oPlayer.character_id    = _char;
+		        oPlayer.datos_personaje = obtener_datos_personaje(_char);
+		        oPlayer.max_hp          = oPlayer.datos_personaje.max_hp;
+		        oPlayer.hp              = oPlayer.max_hp;
+		        oPlayer.mp              = 0;
+		        oPlayer.vidas           = 3;
+		        if (variable_instance_exists(oPlayer, "inst_graze")
+		            && instance_exists(oPlayer.inst_graze)) {
+		            oPlayer.inst_graze.owner_slot = _slot;
+		        }
+		    }
+		}
 
     // ---------------------------------------------------------------------
     // PAQUETE 3: ATAQUE
@@ -323,8 +336,12 @@ if (_type == network_type_data) {
         var hp_slot = buffer_read(buff, buffer_u8);
         var hp_val  = buffer_read(buff, buffer_u16);
         var mp_val  = buffer_read(buff, buffer_u16);
+        
         if (instance_exists(oPlayer) && hp_slot == oPlayer.player_index) {
-            if (!oPlayer.estado_muerte) { oPlayer.hp = hp_val; oPlayer.mp = mp_val; }
+            if (!oPlayer.estado_muerte) { 
+                oPlayer.hp = hp_val; 
+                oPlayer.mp = mp_val; 
+            }
         }
         else if (ds_map_exists(clients_map, hp_slot)) {
             var _inst_rival = clients_map[? hp_slot];
@@ -340,22 +357,39 @@ if (_type == network_type_data) {
     // ---------------------------------------------------------------------
     if (packet_id == 7) {
         var dead_slot = buffer_read(buff, buffer_u8);
+        
         if (instance_exists(oPlayer) && oPlayer.player_index == dead_slot) {
             if (!oPlayer.estado_muerte) {
-                oPlayer.vidas--; oPlayer.hp = 0;
+                oPlayer.vidas = max(0, oPlayer.vidas - 1);
+                oPlayer.hp = 0;
+                oPlayer.estado_muerte = true;
+                oPlayer.mask_index = -1;
+                
                 if (oPlayer.vidas > 0) {
-                    oPlayer.estado_muerte = true; oPlayer.respawn_timer = 180; oPlayer.visible = false;
-                    oPlayer.h_speed = 0; oPlayer.v_speed = 0; oPlayer.h_speed_push = 0;
-                } else { oPlayer.estado_muerte = true; oPlayer.visible = false; }
+                    oPlayer.respawn_timer = 120;
+                    oPlayer.visible = false;
+                } else {
+                    oPlayer.respawn_timer = 0;
+                    oPlayer.visible = false;
+                }
             }
         }
+        
         if (ds_map_exists(clients_map, dead_slot)) {
             var _inst_rival = clients_map[? dead_slot];
             if (instance_exists(_inst_rival) && !_inst_rival.estado_muerte) {
-                _inst_rival.vidas--; _inst_rival.hp = 0;
+                _inst_rival.vidas = max(0, _inst_rival.vidas - 1);
+                _inst_rival.hp = 0;
+                _inst_rival.estado_muerte = true;
+                _inst_rival.mask_index = -1;
+                
                 if (_inst_rival.vidas > 0) {
-                    _inst_rival.estado_muerte = true; _inst_rival.respawn_timer = 180; _inst_rival.visible = false; _inst_rival.h_speed_push = 0;
-                } else { _inst_rival.estado_muerte = true; _inst_rival.visible = false; }
+                    _inst_rival.respawn_timer = 120;
+                    _inst_rival.visible = false;
+                } else {
+                    _inst_rival.respawn_timer = 0;
+                    _inst_rival.visible = false;
+                }
             }
         }
     }
@@ -368,27 +402,41 @@ if (_type == network_type_data) {
         var resp_x    = buffer_read(buff, buffer_f32);
         var resp_y    = buffer_read(buff, buffer_f32);
         
-        // [FIX] Solo respawnear si el jugador aún tiene vidas
         if (instance_exists(oPlayer) && oPlayer.player_index == resp_slot) {
             if (oPlayer.vidas > 0) {
-                oPlayer.x = resp_x; oPlayer.y = resp_y; oPlayer.hp = oPlayer.max_hp; oPlayer.mp = 0;
-                oPlayer.estado_muerte = false; oPlayer.invuln_timer = 60; oPlayer.visible = true;
+                oPlayer.x = resp_x; 
+                oPlayer.y = resp_y; 
+                oPlayer.hp = oPlayer.max_hp; 
+                oPlayer.mp = 0;
+                oPlayer.estado_muerte = false; 
+                oPlayer.invuln_timer = 60; 
+                oPlayer.visible = true;
                 oPlayer.sprite_index  = oPlayer.datos_personaje.sprite_idle;
-                oPlayer.mask_index    = oPlayer.datos_personaje.sprite_idle; // Restaurar colisión
-                oPlayer.image_index   = 0; oPlayer.h_speed = 0; oPlayer.v_speed = 0; oPlayer.h_speed_push = 0;
+                oPlayer.mask_index    = oPlayer.datos_personaje.sprite_idle;
+                oPlayer.image_index   = 0; 
+                oPlayer.h_speed = 0; 
+                oPlayer.v_speed = 0; 
+                oPlayer.h_speed_push = 0;
                 oPlayer.state = ESTADO.NORMAL;
                 oPlayer.grav = 0.4;
             }
         }
+        
         if (ds_map_exists(clients_map, resp_slot)) {
             var _inst_rival = clients_map[? resp_slot];
             if (instance_exists(_inst_rival)) {
                 if (_inst_rival.vidas > 0) {
-                    _inst_rival.x = resp_x; _inst_rival.y = resp_y; _inst_rival.hp = _inst_rival.max_hp; _inst_rival.mp = 0;
-                    _inst_rival.estado_muerte = false; _inst_rival.invuln_timer = 60; _inst_rival.visible = true;
+                    _inst_rival.x = resp_x; 
+                    _inst_rival.y = resp_y; 
+                    _inst_rival.hp = _inst_rival.max_hp; 
+                    _inst_rival.mp = 0;
+                    _inst_rival.estado_muerte = false; 
+                    _inst_rival.invuln_timer = 60; 
+                    _inst_rival.visible = true;
                     _inst_rival.sprite_index = _inst_rival.datos_personaje.sprite_idle; 
-                    _inst_rival.mask_index   = _inst_rival.datos_personaje.sprite_idle; // Restaurar colisión
-                    _inst_rival.image_index = 0; _inst_rival.h_speed_push = 0;
+                    _inst_rival.mask_index   = _inst_rival.datos_personaje.sprite_idle;
+                    _inst_rival.image_index = 0; 
+                    _inst_rival.h_speed_push = 0;
                     _inst_rival.state = ESTADO_RIVAL.NORMAL;
                 }
             }
@@ -1177,14 +1225,16 @@ if (_type == network_type_data) {
         var hurt_slot = buffer_read(buff, buffer_u8);
         var _es_mio = instance_exists(oPlayer) && (hurt_slot == oPlayer.player_index);
 
-        if (!_es_mio) {
-            if (ds_map_exists(clients_map, hurt_slot)) {
-                var _r = clients_map[? hurt_slot];
-                if (instance_exists(_r)) {
-                    _r.damage_sprite_timer = _r.damage_sprite_frames;
-                }
-            }
-        }
+	if (!_es_mio) {
+	    if (ds_map_exists(clients_map, hurt_slot)) {
+	        var _r = clients_map[? hurt_slot];
+	        if (instance_exists(_r) && !_r.estado_muerte && _r.invuln_timer <= 0) {
+	            if (_r.damage_sprite_timer <= 0) {
+	                _r.damage_sprite_timer = _r.damage_sprite_frames;
+	            }
+	        }
+	    }
+	}
 
         if (server_socket >= 0) {
             var sender_sock = async_load[? "id"];
@@ -1318,52 +1368,65 @@ if (_type == network_type_data) {
             buffer_delete(relay_buff);
         }
     }
-		
+
     // ---------------------------------------------------------------------
     // PAQUETE 37: SYNC SPRITE E IMAGE_INDEX (CONSTANTE)
     // ---------------------------------------------------------------------
-    if (packet_id == 37) {
-        var sy_slot  = buffer_read(buff, buffer_u8);
-        var sy_spr   = buffer_read(buff, buffer_u16);
-        var sy_index = buffer_read(buff, buffer_u16);
-        var sy_spd   = buffer_read(buff, buffer_f32);
-        var sy_xscl  = buffer_read(buff, buffer_s8);
+ if (packet_id == 37) {
+    var sy_slot  = buffer_read(buff, buffer_u8);
+    var sy_spr   = buffer_read(buff, buffer_u16);
+    var sy_index = buffer_read(buff, buffer_u16);
+    var sy_spd   = buffer_read(buff, buffer_f32);
+    var sy_xscl  = buffer_read(buff, buffer_s8);
 
-        var _es_mio = instance_exists(oPlayer) && (sy_slot == oPlayer.player_index);
+    var _es_mio = instance_exists(oPlayer) && (sy_slot == oPlayer.player_index);
 
-        if (!_es_mio) {
-            if (ds_map_exists(clients_map, sy_slot)) {
-                var _r = clients_map[? sy_slot];
-                if (instance_exists(_r)) {
-                    if (_r.sprite_index != sy_spr) {
-                        _r.sprite_index = sy_spr;
-                        _r.mask_index   = sy_spr;
-                    }
+    if (!_es_mio && ds_map_exists(clients_map, sy_slot)) {
+        var _r = clients_map[? sy_slot];
+        if (instance_exists(_r) && !_r.estado_muerte) {
+            var _en_dano = (variable_instance_exists(_r, "damage_sprite_timer") && _r.damage_sprite_timer > 0);
+            var _en_paral = (variable_instance_exists(_r, "paralizado_timer") && _r.paralizado_timer > 0);
+
+            if (!_en_dano && !_en_paral) {
+                if (_r.sprite_index != sy_spr) {
+                    _r.sprite_index = sy_spr;
+                    _r.mask_index   = sy_spr;
                     _r.image_index  = sy_index;
-                    _r.image_speed  = sy_spd;
-                    _r.image_xscale = sy_xscl;
+                } else if (abs(_r.image_index - sy_index) > 2.5) {
+                    _r.image_index  = sy_index;
                 }
-            }
-        }
 
-        if (server_socket >= 0) {
-            var sender_sock = async_load[? "id"];
-            var relay_buff  = buffer_create(16, buffer_fixed, 1);
-            buffer_seek(relay_buff, buffer_seek_start, 0);
-            buffer_write(relay_buff, buffer_u8,  37);
-            buffer_write(relay_buff, buffer_u8,  sy_slot);
-            buffer_write(relay_buff, buffer_u16, sy_spr);
-            buffer_write(relay_buff, buffer_u16, sy_index);
-            buffer_write(relay_buff, buffer_f32, sy_spd);
-            buffer_write(relay_buff, buffer_s8,  sy_xscl);
-            for (var i = 0; i < ds_list_size(client_sockets); i++) {
-                var target_sock = ds_list_find_value(client_sockets, i);
-                if (target_sock == sender_sock) continue;
-                network_send_packet(target_sock, relay_buff, buffer_tell(relay_buff));
+                // Mantener reproducción local fluida a 60 FPS
+                if (_r.state == ESTADO_RIVAL.HABILIDAD && _r.datos_personaje.habilidad_tipo == HABILIDAD.DEFENDER) {
+                    _r.image_speed = 0;
+                } else {
+                    _r.image_speed = (sy_spd > 0) ? sy_spd : 1;
+                }
+
+                if (sy_xscl != 0) _r.image_xscale = sy_xscl;
             }
-            buffer_delete(relay_buff);
         }
     }
+
+    // Reenvío del host (igual que antes)
+    if (server_socket >= 0) {
+        var sender_sock = async_load[? "id"];
+        var relay_buff  = buffer_create(16, buffer_fixed, 1);
+        buffer_seek(relay_buff, buffer_seek_start, 0);
+        buffer_write(relay_buff, buffer_u8,  37);
+        buffer_write(relay_buff, buffer_u8,  sy_slot);
+        buffer_write(relay_buff, buffer_u16, sy_spr);
+        buffer_write(relay_buff, buffer_u16, sy_index);
+        buffer_write(relay_buff, buffer_f32, sy_spd);
+        buffer_write(relay_buff, buffer_s8,  sy_xscl);
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            var target_sock = ds_list_find_value(client_sockets, i);
+            if (target_sock == sender_sock) continue;
+            network_send_packet(target_sock, relay_buff, buffer_tell(relay_buff));
+        }
+        buffer_delete(relay_buff);
+    }
+}
 
     // ---------------------------------------------------------------------
     // PAQUETE 40: CREAR EFECTO DE ATAQUE (VISUAL)

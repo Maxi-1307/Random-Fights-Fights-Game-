@@ -1,5 +1,5 @@
 // ==========================================
-// oNetwork - STEP
+// oNetwork - STEP (CON TICK RATE)
 // ==========================================
 if (host_desconectado) {
     game_end();
@@ -38,7 +38,7 @@ if (!jugadores_creados) {
                     _new_player.spd = _new_player.datos_personaje.spd;
                     _new_player.sprite_index = _new_player.datos_personaje.sprite_idle;
                     _new_player.mask_index = _new_player.datos_personaje.sprite_idle;
-					_new_player.image_xscale = _spawn.direccion;
+                    _new_player.image_xscale = _spawn.direccion;
                 }
             } else {
                 var _new_rival = instance_create_layer(_spawn.x, _spawn.y, "Instances", oRival);
@@ -50,7 +50,7 @@ if (!jugadores_creados) {
                     _new_rival.spd = _new_rival.datos_personaje.spd;
                     _new_rival.sprite_index = _new_rival.datos_personaje.sprite_idle;
                     _new_rival.mask_index = _new_rival.datos_personaje.sprite_idle;
-					_new_rival.image_xscale = _spawn.direccion;
+                    _new_rival.image_xscale = _spawn.direccion;
                     
                     clients_map[? i] = _new_rival;
                 }
@@ -70,26 +70,88 @@ if (!jugadores_creados) {
 if (!instance_exists(oPlayer)) exit;
 if (oPlayer.player_index < 0) exit;
 
-// --- PAQUETE 1: POSICIÓN ---
-var buff = buffer_create(13, buffer_fixed, 1);
-buffer_seek(buff, buffer_seek_start, 0);
-buffer_write(buff, buffer_u8,  1);
-buffer_write(buff, buffer_u8,  oPlayer.player_index);
-buffer_write(buff, buffer_f32, oPlayer.x);
-buffer_write(buff, buffer_f32, oPlayer.y);
-buffer_write(buff, buffer_s8,  oPlayer.image_xscale);
-buffer_write(buff, buffer_u8,  oPlayer.character_id);
+// ==========================================
+// TEMPORIZADORES DE RED
+// ==========================================
+pos_sync_timer++;
+sprite_sync_timer++;
 
-if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
-    for (var i = 0; i < ds_list_size(client_sockets); i++) {
-        network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
+// ==========================================
+// PAQUETE 1: POSICIÓN (cada 3 frames = 20 fps)
+// ==========================================
+if (pos_sync_timer >= 3) {
+    pos_sync_timer = 0;
+
+    var _pos_buff = buffer_create(13, buffer_fixed, 1);
+
+    // 1. Posición del jugador local
+    buffer_seek(_pos_buff, buffer_seek_start, 0);
+    buffer_write(_pos_buff, buffer_u8,  1);
+    buffer_write(_pos_buff, buffer_u8,  oPlayer.player_index);
+    buffer_write(_pos_buff, buffer_f32, oPlayer.x);
+    buffer_write(_pos_buff, buffer_f32, oPlayer.y);
+    buffer_write(_pos_buff, buffer_s8,  oPlayer.image_xscale);
+    buffer_write(_pos_buff, buffer_u8,  oPlayer.character_id);
+
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        for (var i = 0; i < ds_list_size(client_sockets); i++) {
+            network_send_packet(ds_list_find_value(client_sockets, i), _pos_buff, buffer_tell(_pos_buff));
+        }
+    } else if (socket >= 0) {
+        network_send_packet(socket, _pos_buff, buffer_tell(_pos_buff));
     }
-} else if (socket >= 0) {
-    network_send_packet(socket, buff, buffer_tell(buff));
-}
-buffer_delete(buff);
 
-// --- PAQUETE 6: SYNC HP + MP (solo host) ---
+    // 2. Posición de los rivales vivos (solo el Host reenvía)
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        with (oRival) {
+            if (!estado_muerte) {
+                buffer_seek(_pos_buff, buffer_seek_start, 0);
+                buffer_write(_pos_buff, buffer_u8,  1);
+                buffer_write(_pos_buff, buffer_u8,  player_index);
+                buffer_write(_pos_buff, buffer_f32, x);
+                buffer_write(_pos_buff, buffer_f32, y);
+                buffer_write(_pos_buff, buffer_s8,  image_xscale);
+                buffer_write(_pos_buff, buffer_u8,  character_id);
+
+                for (var j = 0; j < ds_list_size(other.client_sockets); j++) {
+                    network_send_packet(ds_list_find_value(other.client_sockets, j), _pos_buff, buffer_tell(_pos_buff));
+                }
+            }
+        }
+    }
+
+    buffer_delete(_pos_buff);
+}
+
+// ==========================================
+// PAQUETE 37: SYNC SPRITE (solo al cambiar o respaldo cada 20 frames)
+// ==========================================
+sprite_sync_timer++;
+if (sprite_sync_timer >= 20) {
+    sprite_sync_timer = 0;
+
+    if (instance_exists(oPlayer)) {
+        if (!variable_instance_exists(oPlayer, "last_net_spr") || oPlayer.sprite_index != oPlayer.last_net_spr) {
+            oPlayer.last_net_spr = oPlayer.sprite_index;
+            enviar_sync_sprite(oPlayer.player_index, oPlayer.sprite_index, oPlayer.image_index, oPlayer.image_speed, sign(oPlayer.image_xscale));
+        }
+    }
+
+    if (server_socket >= 0 && ds_list_size(client_sockets) > 0) {
+        with (oRival) {
+            if (!estado_muerte) {
+                if (!variable_instance_exists(id, "last_net_spr") || sprite_index != last_net_spr) {
+                    last_net_spr = sprite_index;
+                    other.enviar_sync_sprite(player_index, sprite_index, image_index, image_speed, sign(image_xscale));
+                }
+            }
+        }
+    }
+}
+
+// ==========================================
+// PAQUETE 6: SYNC HP + MP (cada 30 frames = 2 fps)
+// ==========================================
 if (server_socket >= 0) {
     sync_timer++;
     if (sync_timer >= 30) {
@@ -106,41 +168,31 @@ if (server_socket >= 0) {
         buffer_delete(sync_buff);
 
         with (oRival) {
-            var r_sync = buffer_create(6, buffer_fixed, 1);
-            buffer_seek(r_sync, buffer_seek_start, 0);
-            buffer_write(r_sync, buffer_u8,  6);
-            buffer_write(r_sync, buffer_u8,  player_index);
-            buffer_write(r_sync, buffer_u16, hp);
-            buffer_write(r_sync, buffer_u16, mp);
-            for (var j = 0; j < ds_list_size(other.client_sockets); j++) {
-                network_send_packet(ds_list_find_value(other.client_sockets, j), r_sync, buffer_tell(r_sync));
+            if (!estado_muerte) {
+                var r_sync = buffer_create(6, buffer_fixed, 1);
+                buffer_seek(r_sync, buffer_seek_start, 0);
+                buffer_write(r_sync, buffer_u8,  6);
+                buffer_write(r_sync, buffer_u8,  player_index);
+                buffer_write(r_sync, buffer_u16, hp);
+                buffer_write(r_sync, buffer_u16, mp);
+                for (var j = 0; j < ds_list_size(other.client_sockets); j++) {
+                    network_send_packet(ds_list_find_value(other.client_sockets, j), r_sync, buffer_tell(r_sync));
+                }
+                buffer_delete(r_sync);
             }
-            buffer_delete(r_sync);
         }
     }
 }
 
-// --- PAQUETE 37: SYNC SPRITE (CONSTANTE) ---
-if (instance_exists(oPlayer)) {
-    enviar_sync_sprite(oPlayer.player_index, oPlayer.sprite_index, oPlayer.image_index, oPlayer.image_speed, sign(oPlayer.image_xscale));
-}
-
-// AQUÍ ESTABA EL ERROR: Usar "other" o "oNetwork" para llamar a la función desde el with
-if (server_socket >= 0) {
-    with (oRival) {
-        if (ds_list_size(other.client_sockets) > 0) {
-            other.enviar_sync_sprite(player_index, sprite_index, image_index, image_speed, sign(image_xscale));
-        }
-    }
-}
-
-// --- PAQUETE 12: SYNC SHIELD HP (solo host) ---
+// ==========================================
+// PAQUETE 12: SYNC SHIELD HP (cada 30 frames = 2 fps)
+// ==========================================
 if (server_socket >= 0) {
     shield_sync_timer++;
     if (shield_sync_timer >= 30) {
         shield_sync_timer = 0;
         with (oShield) {
-            other.enviar_sync_shield(x, y, hp); // Usamos other aquí también por seguridad
+            other.enviar_sync_shield(x, y, hp);
         }
     }
 }

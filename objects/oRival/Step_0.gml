@@ -1,5 +1,5 @@
 // ==========================================
-// oRival - STEP (CORREGIDO con gravedad)
+// oRival - STEP
 // ==========================================
 if (damage_sprite_timer > 0) {
     damage_sprite_timer--;
@@ -16,8 +16,16 @@ if (damage_sprite_timer > 0) {
     if (flash_timer > 0) flash_timer--;
 
     if (abs(h_speed_push) > 0.1) {
-        if (!place_meeting(x + h_speed_push, y, oFloor)) x += h_speed_push;
-        else h_speed_push = 0;
+        if (!place_meeting(x + h_speed_push, y, oFloor)) {
+            x += h_speed_push;
+            target_x += h_speed_push;
+        } else {
+            while (!place_meeting(x + sign(h_speed_push), y, oFloor)) {
+                x += sign(h_speed_push);
+                target_x += sign(h_speed_push);
+            }
+            h_speed_push = 0;
+        }
         h_speed_push = lerp(h_speed_push, 0, 0.25);
     } else h_speed_push = 0;
 
@@ -25,42 +33,100 @@ if (damage_sprite_timer > 0) {
     if (invuln_timer > 0) visible = ((invuln_timer div 4) mod 2 == 0);
     else visible = true;
 
-    // [FIX] Aplicar gravedad y movimiento vertical también en damage
-    v_speed += grav;
-    if (place_meeting(x, y + v_speed, oFloor)) {
-        while (!place_meeting(x, y + sign(v_speed), oFloor)) y += sign(v_speed);
-        v_speed = 0;
-    } else y += v_speed;
+    if (!estado_muerte) {
+        var _dx_d = target_x - x;
+        var _dy_d = target_y - y;
+        var _dist_d = point_distance(x, y, target_x, target_y);
+        if (_dist_d > 220) {
+            x = target_x;
+            y = target_y;
+        } else if (_dist_d > 0.15) {
+            var _dt_d = clamp(delta_time / 1000000, 0.001, 0.05);
+            var _factor_d = 1 - exp(-18 * _dt_d);
+            x += _dx_d * _factor_d;
+            y += _dy_d * _factor_d;
+        }
+    }
 
     x_prev = x;
     y_prev = y;
     exit;
 } else {
     if (sprite_idle_guardado != -1) {
-        sprite_index = sprite_idle_guardado;
-        mask_index   = sprite_idle_guardado;
+        if (state == ESTADO_RIVAL.NORMAL && magia_activa_timer <= 0) {
+            sprite_index = sprite_idle_guardado;
+            mask_index   = sprite_idle_guardado;
+        }
         sprite_idle_guardado = -1;
     }
 }
 
+// ==========================================
+// ANIMACIÓN LOCAL (Daño, Ataque, Hechizos, etc.)
+// ==========================================
+if (damage_sprite_timer > 0) {
+    anim_local_timer = max(anim_local_timer, damage_sprite_timer);
+}
+else if (magia_activa_timer > 0 || state == ESTADO_RIVAL.ATACANDO || state == ESTADO_RIVAL.HABILIDAD) {
+    anim_local_timer = max(anim_local_timer, 6);
+}
+else if (state == ESTADO_RIVAL.HIDE) {
+    anim_local_timer = 5;
+}
+else {
+    if (anim_local_timer > 0) anim_local_timer--;
+}
+
+// ==========================================
 // CONGELAMIENTO
+// ==========================================
 if (congelado_timer > 0) {
     congelado_timer--;
 }
 
+// ==========================================
+// ESTADO MUERTE (oRival)
+// ==========================================
 if (estado_muerte) {
-    if (respawn_timer > 0) respawn_timer--;
-    else {
-        if (instance_exists(oNetwork) && oNetwork.server_socket >= 0) {
-            oNetwork.respawnar_jugador(player_index, character_id);
+    x = 10000;
+    y = 10000;
+    target_x = x;
+    target_y = y;
+    net_vx = 0;
+    net_vy = 0;
+
+    visible = false;
+    mask_index = -1;
+
+    if (vidas > 0) {
+        if (respawn_timer > 0) {
+            respawn_timer--;
+            exit;
+        } else {
+            if (instance_exists(oNetwork) && oNetwork.server_socket >= 0) {
+                oNetwork.respawnar_jugador(player_index, character_id);
+            }
+            exit;
         }
+    } else {
+        respawn_timer = 0;
+        exit;
     }
-    if (invuln_timer > 0) invuln_timer--;
-    exit;
+}
+
+// ==========================================
+// SI LLEGA AQUÍ, ESTÁ VIVO. RESTAURAR.
+// ==========================================
+if (!visible || mask_index == -1) {
+    visible = true;
+    mask_index = sprite_index;
 }
 
 if (invuln_timer > 0) invuln_timer--;
 
+// ==========================================
+// QUEMADURA
+// ==========================================
 if (quemadura_timer > 0) {
     quemadura_timer--;
     quemadura_tick_timer--;
@@ -89,7 +155,9 @@ if (quemadura_timer > 0) {
     }
 }
 
-// --- PARÁLISIS ---
+// ==========================================
+// PARÁLISIS
+// ==========================================
 if (paralizado_timer > 0) {
     paralizado_timer--;
     if (sprite_exists(datos_personaje.sprite_idle)) sprite_index = datos_personaje.sprite_idle;
@@ -98,19 +166,34 @@ if (paralizado_timer > 0) {
     if (invuln_timer > 0) visible = ((invuln_timer div 4) mod 2 == 0);
     else visible = true;
 
-    // [FIX] Aplicar gravedad incluso en parálisis
-    v_speed += grav;
-    if (place_meeting(x, y + v_speed, oFloor)) {
-        while (!place_meeting(x, y + sign(v_speed), oFloor)) y += sign(v_speed);
-        v_speed = 0;
-    } else y += v_speed;
-
-    // Pushback horizontal también en parálisis
     if (abs(h_speed_push) > 0.1) {
-        if (!place_meeting(x + h_speed_push, y, oFloor)) x += h_speed_push;
-        else h_speed_push = 0;
+        if (!place_meeting(x + h_speed_push, y, oFloor)) {
+            x += h_speed_push;
+            target_x += h_speed_push;
+        } else {
+            while (!place_meeting(x + sign(h_speed_push), y, oFloor)) {
+                x += sign(h_speed_push);
+                target_x += sign(h_speed_push);
+            }
+            h_speed_push = 0;
+        }
         h_speed_push = lerp(h_speed_push, 0, 0.25);
     } else h_speed_push = 0;
+
+    if (!estado_muerte) {
+        var _dx_p = target_x - x;
+        var _dy_p = target_y - y;
+        var _dist_p = point_distance(x, y, target_x, target_y);
+        if (_dist_p > 220) {
+            x = target_x;
+            y = target_y;
+        } else if (_dist_p > 0.15) {
+            var _dt_p = clamp(delta_time / 1000000, 0.001, 0.05);
+            var _factor_p = 1 - exp(-18 * _dt_p);
+            x += _dx_p * _factor_p;
+            y += _dy_p * _factor_p;
+        }
+    }
 
     x_prev = x;
     y_prev = y;
@@ -131,32 +214,31 @@ if (paralizado_timer > 0) {
 
 if (magia_activa_timer > 0) magia_activa_timer--;
 
+// ==========================================
+// MÁQUINA DE ESTADOS
+// ==========================================
 switch (state) {
     case ESTADO_RIVAL.NORMAL:
-        // --- LÓGICA DE CONGELADO ---
-        var _vel_normal = datos_personaje.spd;
-        if (congelado_timer > 0) {
-            _vel_normal *= 0.5;
-        }
-
-        if (dash_timer > 0) {
-            dash_timer--;
-            if (variable_struct_exists(datos_personaje, "sprite_dash")
-                && sprite_exists(datos_personaje.sprite_dash)
-                && datos_personaje.sprite_dash != -1) {
-                sprite_index = datos_personaje.sprite_dash;
-            }
-        } else {
-            if (aereo_estado == 1) {
-                if (sprite_exists(datos_personaje.sprite_jump)) sprite_index = datos_personaje.sprite_jump;
-            } else if (aereo_estado == 2) {
-                if (sprite_exists(datos_personaje.sprite_fall)) sprite_index = datos_personaje.sprite_fall;
+        if (magia_activa_timer <= 0) {
+            if (dash_timer > 0) {
+                dash_timer--;
+                if (variable_struct_exists(datos_personaje, "sprite_dash")
+                    && sprite_exists(datos_personaje.sprite_dash)
+                    && datos_personaje.sprite_dash != -1) {
+                    sprite_index = datos_personaje.sprite_dash;
+                }
             } else {
-                var esta_moviendose = (x != x_prev || y != y_prev);
-                if (esta_moviendose) {
-                    if (sprite_exists(datos_personaje.sprite_walk)) sprite_index = datos_personaje.sprite_walk;
+                if (aereo_estado == 1) {
+                    if (sprite_exists(datos_personaje.sprite_jump)) sprite_index = datos_personaje.sprite_jump;
+                } else if (aereo_estado == 2) {
+                    if (sprite_exists(datos_personaje.sprite_fall)) sprite_index = datos_personaje.sprite_fall;
                 } else {
-                    if (sprite_exists(datos_personaje.sprite_idle)) sprite_index = datos_personaje.sprite_idle;
+                    var esta_moviendose = (abs(x - x_prev) > 0.1 || abs(y - y_prev) > 0.1 || abs(net_vx) > 0.15);
+                    if (esta_moviendose) {
+                        if (sprite_exists(datos_personaje.sprite_walk)) sprite_index = datos_personaje.sprite_walk;
+                    } else {
+                        if (sprite_exists(datos_personaje.sprite_idle)) sprite_index = datos_personaje.sprite_idle;
+                    }
                 }
             }
         }
@@ -230,6 +312,7 @@ switch (state) {
 
                 if (!_hay_pared) {
                     x += _step_x;
+                    target_x = x;
                 } else {
                     state = ESTADO_RIVAL.NORMAL;
                     grav = 0.4;
@@ -314,35 +397,23 @@ switch (state) {
             break;
         }
 
-        if (array_length(datos_personaje.habilidades) > 0
-            && datos_personaje.habilidades[0].tipo == HABILIDAD_MAGICA.RUDE_BUSTER) {
-            if (!hab_en_fase_cast) {
-                if (image_index >= sprite_get_number(sprite_index) - 1) {
-                    hab_en_fase_cast = true;
-                    image_index = 0;
-                }
-            } else {
-                state = ESTADO_RIVAL.NORMAL;
-                sprite_index = datos_personaje.sprite_idle;
-                image_index  = 0;
-                hab_en_fase_cast = false;
-            }
-            break;
-        }
-
-        if (!hab_en_fase_cast) {
-            if (image_index >= sprite_get_number(sprite_index) - 1) {
+        // Hechizos / habilidades estándar: esperar a que termine el sprite actual
+        var _num_frames = sprite_get_number(sprite_index);
+        if (_num_frames > 0 && image_index >= _num_frames - 1) {
+            if (!hab_en_fase_cast && sprite_exists(hab_sprite_cast)) {
                 hab_en_fase_cast = true;
                 image_index = 0;
-                if (sprite_exists(hab_sprite_cast)) sprite_index = hab_sprite_cast;
-            }
-        } else {
-            if (image_index >= sprite_get_number(sprite_index) - 1) {
+                sprite_index = hab_sprite_cast;
+            } else {
                 state = ESTADO_RIVAL.NORMAL;
-                sprite_index = datos_personaje.sprite_idle;
-                image_index = 0;
+                habilidad_v_activa = false;
                 hab_en_fase_cast = false;
                 hab_sprite_cast  = -1;
+                if (sprite_exists(datos_personaje.sprite_idle)) {
+                    sprite_index = datos_personaje.sprite_idle;
+                    mask_index   = datos_personaje.sprite_idle;
+                }
+                image_index = 0;
             }
         }
         break;
@@ -390,37 +461,58 @@ switch (state) {
         break;
 }
 
-// Pushback horizontal
+// ==========================================
+// PUSHBACK LOCAL
+// ==========================================
 if (abs(h_speed_push) > 0.1) {
-    if (!place_meeting(x + h_speed_push, y, oFloor)) x += h_speed_push;
-    else {
-        while (!place_meeting(x + sign(h_speed_push), y, oFloor)) x += sign(h_speed_push);
+    if (!place_meeting(x + h_speed_push, y, oFloor)) {
+        x += h_speed_push;
+        target_x += h_speed_push;
+    } else {
+        while (!place_meeting(x + sign(h_speed_push), y, oFloor)) {
+            x += sign(h_speed_push);
+            target_x += sign(h_speed_push);
+        }
         h_speed_push = 0;
     }
     h_speed_push = lerp(h_speed_push, 0, 0.25);
 } else h_speed_push = 0;
 
-// [FIX] GRAVEDAD Y MOVIMIENTO VERTICAL (indispensable para la parábola del JARONA)
-if (state != ESTADO_RIVAL.OMEGA_POWERUP && state != ESTADO_RIVAL.OMEGA_JARONA && state != ESTADO_RIVAL.OMEGA_DEFLECT) {
-    v_speed += grav;
-
-    if (place_meeting(x, y + v_speed, oFloor)) {
-        while (!place_meeting(x, y + sign(v_speed), oFloor)) y += sign(v_speed);
-        v_speed = 0;
-    } else {
-        y += v_speed;
-    }
-}
-
 if (flash_timer > 0) flash_timer--;
 
-with (oTvPlatform) {
-    if (place_meeting(other.x, other.y + 1, id) || position_meeting(other.x, other.y + 1, id)) {
-        other.y += (y - y_anterior);
-        if (y < y_anterior) {
-            other.y = bbox_top - (other.bbox_bottom - other.y);
-            other.v_speed = 0;
-        }
+// ==========================================
+// INTERPOLACIÓN + EXTRAPOLACIÓN (60 FPS + LAG)
+// ==========================================
+var _control_local_rush = (state == ESTADO_RIVAL.HABILIDAD
+    && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH
+    && flowery_fase == 1);
+
+if (!estado_muerte && !_control_local_rush) {
+    if (net_extrap_frames < net_max_extrap && (abs(net_vx) > 0.05 || abs(net_vy) > 0.05)) {
+        var _dt_scale = clamp((delta_time / 1000000) * 60, 0.25, 2.5);
+        target_x += net_vx * _dt_scale;
+        target_y += net_vy * _dt_scale;
+        net_extrap_frames++;
+    }
+
+    var _dx = target_x - x;
+    var _dy = target_y - y;
+    var _dist = point_distance(x, y, target_x, target_y);
+
+    if (_dist > 220) {
+        x = target_x;
+        y = target_y;
+        net_vx = 0;
+        net_vy = 0;
+    } else if (_dist > 0.15) {
+        var _dt = clamp(delta_time / 1000000, 0.001, 0.05);
+        var _k = (_dist > 45) ? 22 : 15;
+        var _factor = 1 - exp(-_k * _dt);
+        x += _dx * _factor;
+        y += _dy * _factor;
+    } else {
+        x = target_x;
+        y = target_y;
     }
 }
 

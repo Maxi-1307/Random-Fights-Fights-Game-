@@ -1,3 +1,6 @@
+// ==========================================
+// oRival - CREATE
+// ==========================================
 character_id = PERSONAJE.SUSIE;
 player_slot  = 2;
 net_id       = -1;
@@ -41,7 +44,7 @@ respawn_timer = 0;
 invuln_timer  = 0;
 
 paralizado_timer = 0;
-congelado_timer = 0; 
+congelado_timer = 0;
 
 dash_timer = 0;
 
@@ -54,7 +57,6 @@ damage_sprite_frames = 10;
 damage_sprite_timer  = 0;
 sprite_idle_guardado = -1;
 
-congelado_timer = 0;
 escudo_activo = false;
 escudo_roto = false;
 habilidad_v_activa = false;
@@ -68,15 +70,15 @@ flowery_trail_y = [];
 flowery_trail_timer = 0;
 
 recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
-    if (estado_muerte) exit; // [FIX] Ignorar daño si está muerto
+    if (estado_muerte) exit;
 
     if (state == ESTADO_RIVAL.HABILIDAD && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) {
         exit;
     }
 
     if (state == ESTADO_RIVAL.HABILIDAD && escudo_activo) {
-        if (_dano >= 40) { 
-            escudo_roto = true; 
+        if (_dano >= 40) {
+            escudo_roto = true;
             state = ESTADO_RIVAL.NORMAL;
             escudo_activo = false;
             habilidad_v_activa = false;
@@ -84,7 +86,7 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
             mask_index = datos_personaje.sprite_idle;
             image_index = 0;
             image_speed = 1;
-            exit; 
+            exit;
         } else { exit; }
     }
 
@@ -164,7 +166,7 @@ magia_activa_timer = 0;
 
 pushback_fase = 0;
 pushback_dir = 1;
-depth = 0; 
+depth = 0;
 depth_normal = depth;
 
 quemadura_timer = 0;
@@ -173,3 +175,17 @@ quemadura_dano = 0;
 quemadura_owner = 0;
 v_speed = 0;
 grav = 0.4;
+
+target_x = x;
+target_y = y;
+interp_speed = 0.3;
+anim_local_timer = 0;
+
+// Variables de extrapolación y suavizado de red
+net_vx = 0;
+net_vy = 0;
+net_last_x = x;
+net_last_y = y;
+net_has_sample = false;
+net_extrap_frames = 0;
+net_max_extrap = 6;

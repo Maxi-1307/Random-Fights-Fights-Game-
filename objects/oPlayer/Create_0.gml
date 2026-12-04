@@ -88,7 +88,6 @@ fb_tick_timer = 0;
 fb_oleadas_hechas = 0;
 
 recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
-    // [FIX] Ignorar daño si está muerto
     if (estado_muerte) exit;
 
     if (state == ESTADO.HABILIDAD && escudo_activo) {
@@ -127,20 +126,30 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
 
     if (audio_exists(sfxHurt)) audio_play_sound(sfxHurt, 10, false);
 
+    // [FIX] Muerte: gastar vida y avisar a la red
     if (hp <= 0 && !estado_muerte) {
         hp = 0;
         estado_muerte = true;
         vidas = max(0, vidas - 1);
+        mask_index = -1; // Inmune al morir
 
         if (vidas > 0) {
             respawn_timer = 120;
+            visible = false;
         } else {
             respawn_timer = 0;
+            visible = false;
         }
 
+        // Avisar a la red INMEDIATAMENTE
         if (instance_exists(oNetwork)) {
-            if (oNetwork.server_socket >= 0) oNetwork.iniciar_muerte(player_index);
-            else if (oNetwork.socket >= 0) oNetwork.avisar_muerte(player_index);
+            if (oNetwork.server_socket >= 0) {
+                // Si soy el Host, envío el paquete a los clientes
+                oNetwork.iniciar_muerte(player_index);
+            } else if (oNetwork.socket >= 0) {
+                // Si soy un Cliente, le digo al Host que morí
+                oNetwork.avisar_muerte(player_index);
+            }
         }
     }
 };

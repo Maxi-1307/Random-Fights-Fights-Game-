@@ -37,12 +37,14 @@ if (variable_global_exists("game_player_chars")) {
 if (is_host) {
     for (var i = 0; i < ds_list_size(client_sockets); i++) {
         var _sock = ds_list_find_value(client_sockets, i);
-        socket_to_slot[? _sock] = i + 1; 
+        socket_to_slot[? _sock] = i + 1;
     }
 }
 
 sync_timer = 0;
 shield_sync_timer = 0;
+pos_sync_timer = 0;
+sprite_sync_timer = 0;
 host_desconectado = false;
 jugadores_creados = false;
 
@@ -231,22 +233,19 @@ avisar_muerte = function(_slot) {
 iniciar_muerte = function(_slot) {
     if (server_socket < 0) exit;
     
-    // --- MATAR AL JUGADOR LOCAL (HOST O CLIENTE) ---
+    // --- MATAR AL JUGADOR LOCAL (HOST) ---
     with (oPlayer) {
         if (player_index == _slot && !estado_muerte) {
-            vidas = max(0, vidas - 1); // Restar vida de forma segura
+            vidas = max(0, vidas - 1);
             hp = 0;
             estado_muerte = true;
-            mask_index = -1; // Desactivar colisiones (inmune mientras está muerto)
+            mask_index = -1;
             
             if (vidas > 0) {
-                respawn_timer = 180; // 3 segundos de espera
+                respawn_timer = 120;
                 visible = false;
-                h_speed = 0; 
-                v_speed = 0; 
-                h_speed_push = 0;
+                h_speed = 0; v_speed = 0; h_speed_push = 0;
             } else {
-                // 0 vidas → No respawnea nunca más
                 respawn_timer = 0;
                 visible = false;
             }
@@ -262,7 +261,7 @@ iniciar_muerte = function(_slot) {
             mask_index = -1;
             
             if (vidas > 0) {
-                respawn_timer = 180;
+                respawn_timer = 120;
                 visible = false;
                 h_speed_push = 0;
             } else {
@@ -272,10 +271,10 @@ iniciar_muerte = function(_slot) {
         }
     }
     
-    // --- ENVIAR PAQUETE DE MUERTE A LOS CLIENTES ---
+    // --- ENVIAR PAQUETE 7 A LOS CLIENTES ---
     var buff = buffer_create(2, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-    buffer_write(buff, buffer_u8, 7); // ID del paquete: 7 = MUERTE
+    buffer_write(buff, buffer_u8, 7);
     buffer_write(buff, buffer_u8, _slot);
     for (var i = 0; i < ds_list_size(client_sockets); i++) {
         network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));
@@ -295,7 +294,15 @@ respawnar_jugador = function(_slot, _char_id) {
     // --- CORRECCIÓN PARA oPlayer ---
     with (oPlayer) {
         if (player_index == _slot) {
-            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 100;
+            if (x > room_width || y > room_height) {
+                x = _spawn_x;
+                y = _spawn_y;
+            } else {
+                x = _spawn_x;
+                y = _spawn_y;
+            }
+            
+            hp = max_hp; mp = 100;
             estado_muerte = false; invuln_timer = 60; visible = true;
             sprite_index = datos_personaje.sprite_idle;
             mask_index = datos_personaje.sprite_idle;
@@ -303,7 +310,6 @@ respawnar_jugador = function(_slot, _char_id) {
             state = ESTADO.NORMAL;
             grav = 0.4;
             
-            // --- LIMPIEZA DE EFECTOS NEGATIVOS ---
             paralizado_timer = 0;
             quemadura_timer = 0;
             quemadura_tick_timer = 0;
@@ -312,12 +318,8 @@ respawnar_jugador = function(_slot, _char_id) {
             sprite_idle_guardado = -1;
             flash_timer = 0;
             image_speed = 1;
-            
-            // Restaurar control de ataque
             puedo_atacar = true;
             cooldown_ataque = 0;
-            
-            // Cancelar habilidades en curso
             habilidad_v_activa = false;
             escudo_activo = false;
             dash_timer = 0;
@@ -325,8 +327,6 @@ respawnar_jugador = function(_slot, _char_id) {
             fb_fase = 0;
             if (instance_exists(fb_hitbox)) instance_destroy(fb_hitbox);
             fb_hitbox = noone;
-            
-            // Cancelar Omega Flowery
             omega_timer = 0;
             omega_parpadeo_timer = 0;
             omega_parry_timer = 0;
@@ -336,10 +336,18 @@ respawnar_jugador = function(_slot, _char_id) {
         }
     }
     
-    // --- CORRECCIÓN PARA oRival (Jugadores de red) ---
+    // --- CORRECCIÓN PARA oRival ---
     with (oRival) {
         if (player_index == _slot) {
-            x = _spawn_x; y = _spawn_y; hp = max_hp; mp = 100;
+            if (x > room_width || y > room_height) {
+                x = _spawn_x;
+                y = _spawn_y;
+            } else {
+                x = _spawn_x;
+                y = _spawn_y;
+            }
+            
+            hp = max_hp; mp = 100;
             estado_muerte = false; invuln_timer = 60; visible = true; h_speed_push = 0;
             state = ESTADO_RIVAL.NORMAL;
             sprite_index = datos_personaje.sprite_idle;
@@ -347,7 +355,6 @@ respawnar_jugador = function(_slot, _char_id) {
             image_index = 0;
             image_speed = 1;
             
-            // --- LIMPIEZA DE EFECTOS NEGATIVOS ---
             paralizado_timer = 0;
             congelado_timer = 0;
             quemadura_timer = 0;
@@ -355,8 +362,6 @@ respawnar_jugador = function(_slot, _char_id) {
             damage_sprite_timer = 0;
             sprite_idle_guardado = -1;
             flash_timer = 0;
-            
-            // Cancelar habilidades en curso
             habilidad_v_activa = false;
             escudo_activo = false;
             dash_timer = 0;
@@ -682,5 +687,5 @@ enviar_efecto_ataque = function(_x, _y, _char_id) {
 
 if (!instance_exists(oIntro)) {
     var _intro = instance_create_layer(0, 0, "Instances", oIntro);
-    _intro.player_chars_from_network = player_chars; 
+    _intro.player_chars_from_network = player_chars;
 }

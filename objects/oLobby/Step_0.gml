@@ -1,5 +1,5 @@
 // ==========================================
-// oLobby - STEP
+// oLobby - STEP (CORREGIDO)
 // ==========================================
 var _gp = -1;
 for (var i = 0; i < 12; i++) { if (gamepad_is_connected(i)) { _gp = i; break; } }
@@ -92,12 +92,15 @@ if (menu_state == "lobby") {
     }
 } 
 else if (menu_state == "characters") {
-    // --- CORRECCIÓN: Límites correctos para char_index (0 a 4) ---
-    if (keyboard_check_pressed(vk_left) || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padl)) && char_index > 0) { 
+    // [FIX] Agrupar condiciones para que el límite aplique a teclado Y mando
+    var _move_left  = (keyboard_check_pressed(vk_left)  || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padl)));
+    var _move_right = (keyboard_check_pressed(vk_right) || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padr)));
+    
+    if (_move_left && char_index > 0) { 
         char_index--; 
         audio_play_sound(sfx_MenuMove, 1, false); 
     }
-    if (keyboard_check_pressed(vk_right) || (_gp_ok && gamepad_button_check_pressed(_gp, gp_padr)) && char_index < 4) { 
+    if (_move_right && char_index < 4) { 
         char_index++; 
         audio_play_sound(sfx_MenuMove, 1, false); 
     }

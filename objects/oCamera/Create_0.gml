@@ -29,4 +29,4 @@ espectador_prev_right= false;
 // ==========================================
 // Debug
 // ==========================================
-debug_camara = true;   // pon false para ocultar
+debug_camara = false;   // pon false para ocultar

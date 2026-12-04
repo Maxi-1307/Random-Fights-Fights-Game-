@@ -175,47 +175,34 @@ if (!estado_muerte) {
 }
 
 // ==========================================
-// 3. ESTADO MUERTE
+// 3. ESTADO MUERTE (oPlayer) - CORREGIDO
 // ==========================================
 if (estado_muerte) {
-    // [FIX] Hacer inmune al jugador mientras está en el limbo (esperando respawn)
-    mask_index = -1; 
+    // [FIX] Siempre irse fuera de la room al morir (para evitar colisiones)
+    x = 10000;
+    y = 10000;
+    
+    visible = false;
+    mask_index = -1;
 
     if (vidas > 0) {
+        // Aún tiene vidas → esperar respawn
         if (respawn_timer > 0) {
             respawn_timer--;
-            h_speed = 0;
-            v_speed = 0;
-            exit; // Se queda quieto e inmune
+            exit;
         } else {
-            // Respawn (Solo si vidas > 0)
-            estado_muerte = false;
-            hp = max_hp;
-            mp = 0;
-            invuln_timer = 120;
-            h_speed = 0;
-            v_speed = 0;
-            sprite_index = datos_personaje.sprite_idle;
-            mask_index   = datos_personaje.sprite_idle; // Restaurar colisión
-            image_index  = 0;
-            visible = true;
-            
-            // Avisar al host que el respawn fue exitoso
-            if (instance_exists(oNetwork) && oNetwork.socket >= 0) {
-                // Si eres cliente, el Host te dirá cuándo reaparecer por red, 
-                // pero por seguridad local lo hacemos aquí también.
+            // [FIX] Host: respawnear localmente
+            if (instance_exists(oNetwork) && oNetwork.server_socket >= 0) {
+                oNetwork.respawnar_jugador(player_index, character_id);
             }
+            exit;
         }
     } else {
-        // [FIX] 0 vidas → Muerto definitivo, inmune y en modo espectador
+        // 0 vidas → Muerto definitivo (espectador)
+        // Se queda en x=10000 para siempre
         respawn_timer = 0;
-        visible = false;
-        h_speed = 0;
-        v_speed = 0;
-        exit; // Bucle infinito de muerte (la cámara hará el resto)
+        exit;
     }
-    
-    exit;
 }
 
 if (invuln_timer > 0) invuln_timer--;
@@ -741,7 +728,7 @@ switch (state) {
 	            else if (character_id == PERSONAJE.FLOWERY) _spr_efecto = sprAttackEffectFlowery;
 
 	            if (_spr_efecto != -1) {
-	                var _efecto = instance_create_layer(x + (image_xscale * 20), y, "Instances", oAttackEffect);
+	                var _efecto = instance_create_layer(x + (image_xscale * 35), y, "Instances", oAttackEffect);
 	                if (instance_exists(_efecto)) {
 	                    _efecto.sprite_index = _spr_efecto;
 	                    _efecto.image_xscale = image_xscale; // Para que mire en la dirección correcta

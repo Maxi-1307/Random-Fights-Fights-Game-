@@ -1,28 +1,4 @@
-// ==========================================
-// oPlayer - STEP (CORREGIDO FINAL)
-// ==========================================
 mp = 100;
-
-// ==========================================
-// [FIX 0] RED DE SEGURIDAD: globals antes de cualquier lectura
-// ==========================================
-if (!variable_global_exists("key_jump"))    global.key_jump    = vk_space;
-if (!variable_global_exists("key_attack"))  global.key_attack  = ord("X");
-if (!variable_global_exists("key_magic"))   global.key_magic   = ord("K");
-if (!variable_global_exists("key_ability")) global.key_ability = ord("V");
-if (!variable_global_exists("key_dash"))    global.key_dash    = vk_shift;
-if (!variable_global_exists("key_right"))   global.key_right   = vk_right;
-if (!variable_global_exists("key_left"))    global.key_left    = vk_left;
-
-if (!variable_global_exists("pad_jump"))    global.pad_jump    = 0;
-if (!variable_global_exists("pad_attack"))  global.pad_attack  = 2;
-if (!variable_global_exists("pad_magic"))   global.pad_magic   = 1;
-if (!variable_global_exists("pad_ability")) global.pad_ability = 3;
-if (!variable_global_exists("pad_dash"))    global.pad_dash    = 7;
-if (!variable_global_exists("pad_left"))    global.pad_left    = 10;
-if (!variable_global_exists("pad_right"))   global.pad_right   = 11;
-
-if (!variable_global_exists("gp_index"))    global.gp_index    = -1;
 
 _gp_id = function() {
     if (!variable_global_exists("gp_index")) return -1;
@@ -35,43 +11,37 @@ _gp_id = function() {
     return -1;
 };
 
-// ==========================================
-// INPUT (declarado arriba, siempre existe)
-// ==========================================
+if (!variable_global_exists("key_jump"))    global.key_jump    = vk_space;
+if (!variable_global_exists("key_attack"))  global.key_attack  = ord("X");
+if (!variable_global_exists("key_magic"))   global.key_magic   = ord("K");
+if (!variable_global_exists("key_ability")) global.key_ability = ord("V");
+if (!variable_global_exists("key_dash"))    global.key_dash    = vk_shift;
+if (!variable_global_exists("key_right"))   global.key_right   = vk_right;
+if (!variable_global_exists("key_left"))    global.key_left    = vk_left;
+if (!variable_global_exists("pad_jump"))    global.pad_jump    = 0;
+if (!variable_global_exists("pad_attack"))  global.pad_attack  = 2;
+if (!variable_global_exists("pad_magic"))   global.pad_magic   = 1;
+if (!variable_global_exists("pad_ability")) global.pad_ability = 3;
+if (!variable_global_exists("pad_dash"))    global.pad_dash    = 7;
+if (!variable_global_exists("pad_left"))    global.pad_left    = 10;
+if (!variable_global_exists("pad_right"))   global.pad_right   = 11;
+if (!variable_global_exists("gp_index"))    global.gp_index    = -1;
+
 var _gp = _gp_id();
 var _gp_ok = (_gp >= 0);
 
-// --- TECLADO ---
-var _kb_jump    = keyboard_check_pressed(global.key_jump)
-               || keyboard_check_pressed(vk_space)
-               || keyboard_check_pressed(ord("Z"));
-var _kb_jump_rel= keyboard_check_released(global.key_jump)
-               || keyboard_check_released(vk_space)
-               || keyboard_check_released(ord("Z"));
-var _kb_attack  = keyboard_check_pressed(global.key_attack)
-               || keyboard_check_pressed(ord("X"))
-               || keyboard_check_pressed(ord("J"));
-var _kb_magic   = keyboard_check_pressed(global.key_magic)
-               || keyboard_check_pressed(ord("K"));
-var _kb_ability = keyboard_check_pressed(global.key_ability)
-               || keyboard_check_pressed(ord("V"))
-               || keyboard_check_pressed(ord("L"));
-var _kb_dash    = keyboard_check_pressed(global.key_dash)
-               || keyboard_check_pressed(vk_shift)
-               || keyboard_check_pressed(ord("C"));
-var _kb_right   = keyboard_check(global.key_right) || keyboard_check(vk_right);
-var _kb_left    = keyboard_check(global.key_left)  || keyboard_check(vk_left);
+var _kb_jump    = keyboard_check_pressed(global.key_jump);
+var _kb_jump_rel= keyboard_check_released(global.key_jump);
+var _kb_attack  = keyboard_check_pressed(global.key_attack);
+var _kb_magic   = keyboard_check_pressed(global.key_magic);
+var _kb_ability = keyboard_check_pressed(global.key_ability);
+var _kb_dash    = keyboard_check_pressed(global.key_dash);
+var _kb_right   = keyboard_check(global.key_right);
+var _kb_left    = keyboard_check(global.key_left);
 
-// --- MANDO ---
-var _pad_jump    = false;
-var _pad_jump_rel= false;
-var _pad_attack  = false;
-var _pad_magic   = false;
-var _pad_ability = false;
-var _pad_dash    = false;
-var _pad_right   = false;
-var _pad_left    = false;
-
+var _pad_jump = false; var _pad_jump_rel = false;
+var _pad_attack = false; var _pad_magic = false; var _pad_ability = false; var _pad_dash = false;
+var _pad_right = false; var _pad_left = false;
 if (_gp_ok) {
     _pad_jump    = gamepad_button_check_pressed(_gp, global.pad_jump);
     _pad_jump_rel= !gamepad_button_check(_gp, global.pad_jump);
@@ -94,9 +64,7 @@ var _move = 0;
 if (_kb_right || _pad_right) _move += 1;
 if (_kb_left  || _pad_left)  _move -= 1;
 
-// ==========================================
 // 1. DAMAGE SPRITE TIMER
-// ==========================================
 if (damage_sprite_timer > 0) {
     damage_sprite_timer--;
     if (sprite_idle_guardado == -1) sprite_idle_guardado = sprite_index;
@@ -146,9 +114,7 @@ if (damage_sprite_timer > 0) {
     }
 }
 
-// ==========================================
-// 2. CAMBIO DE PERSONAJE (1-5)
-// ==========================================
+// 2. CAMBIO DE PERSONAJE
 if (!estado_muerte) {
     var _nuevo_char = -1;
     if (keyboard_check_pressed(ord("1"))) _nuevo_char = PERSONAJE.KRIS;
@@ -171,6 +137,7 @@ if (!estado_muerte) {
         image_index  = 0;
         combo_step = 0;
         state = ESTADO.NORMAL;
+        puedo_atacar = true;
         hitbox_creada = false;
         habilidad_es_magica = false;
         paralizado_timer = 0;
@@ -211,34 +178,49 @@ if (!estado_muerte) {
 // 3. ESTADO MUERTE
 // ==========================================
 if (estado_muerte) {
-    if (instance_exists(oNetwork) && oNetwork.server_socket >= 0) {
-        if (respawn_timer > 0) respawn_timer--;
-        else oNetwork.respawnar_jugador(player_index, character_id);
+    // [FIX] Hacer inmune al jugador mientras está en el limbo (esperando respawn)
+    mask_index = -1; 
+
+    if (vidas > 0) {
+        if (respawn_timer > 0) {
+            respawn_timer--;
+            h_speed = 0;
+            v_speed = 0;
+            exit; // Se queda quieto e inmune
+        } else {
+            // Respawn (Solo si vidas > 0)
+            estado_muerte = false;
+            hp = max_hp;
+            mp = 0;
+            invuln_timer = 120;
+            h_speed = 0;
+            v_speed = 0;
+            sprite_index = datos_personaje.sprite_idle;
+            mask_index   = datos_personaje.sprite_idle; // Restaurar colisión
+            image_index  = 0;
+            visible = true;
+            
+            // Avisar al host que el respawn fue exitoso
+            if (instance_exists(oNetwork) && oNetwork.socket >= 0) {
+                // Si eres cliente, el Host te dirá cuándo reaparecer por red, 
+                // pero por seguridad local lo hacemos aquí también.
+            }
+        }
     } else {
-        if (respawn_timer > 0) respawn_timer--;
-    }
-    if (invuln_timer > 0) invuln_timer--;
-    h_speed = 0;
-    v_speed += grav;
-    if (place_meeting(x + h_speed, y, oFloor) || place_meeting(x + h_speed, y, oTvPlatform)) {
-        while (!place_meeting(x + sign(h_speed), y, oFloor) && !place_meeting(x + sign(h_speed), y, oTvPlatform)) x += sign(h_speed);
+        // [FIX] 0 vidas → Muerto definitivo, inmune y en modo espectador
+        respawn_timer = 0;
+        visible = false;
         h_speed = 0;
-    }
-    x += h_speed;
-    if (place_meeting(x, y + v_speed, oFloor) || place_meeting(x, y + v_speed, oTvPlatform)) {
-        while (!place_meeting(x, y + sign(v_speed), oFloor) && !place_meeting(x, y + sign(v_speed), oTvPlatform)) y += sign(v_speed);
         v_speed = 0;
+        exit; // Bucle infinito de muerte (la cámara hará el resto)
     }
-    y += v_speed;
-    mask_index = datos_personaje.sprite_idle;
+    
     exit;
 }
 
 if (invuln_timer > 0) invuln_timer--;
 
-// ==========================================
 // 4. QUEMADURA
-// ==========================================
 if (quemadura_timer > 0) {
     quemadura_timer--;
     quemadura_tick_timer--;
@@ -254,6 +236,10 @@ if (quemadura_timer > 0) {
         }
         if (hp <= 0 && !estado_muerte) {
             hp = 0;
+            estado_muerte = true;
+            vidas = max(0, vidas - 1);
+            if (vidas > 0) respawn_timer = 120;
+            else           respawn_timer = 0;
             if (instance_exists(oNetwork)) {
                 if (oNetwork.server_socket >= 0) oNetwork.iniciar_muerte(player_index);
                 else if (oNetwork.socket >= 0) oNetwork.avisar_muerte(player_index);
@@ -263,9 +249,7 @@ if (quemadura_timer > 0) {
     }
 }
 
-// ==========================================
 // 5. PARÁLISIS
-// ==========================================
 if (state == ESTADO.OMEGA_POWERUP) {
     paralizado_timer = 0;
     quemadura_timer = 0;
@@ -305,19 +289,17 @@ if (paralizado_timer > 0 && state != ESTADO.OMEGA_JARONA && state != ESTADO.OMEG
     exit;
 }
 
-// ==========================================
 // 6. COOLDOWNS
-// ==========================================
 if (cooldown_ataque > 0) cooldown_ataque--;
 if (cooldown_habilidad > 0) cooldown_habilidad--;
 if (dash_cooldown > 0) dash_cooldown--;
 if (magia_activa_timer > 0) magia_activa_timer--;
 
-// ==========================================
 // 7. MÁQUINA DE ESTADOS
-// ==========================================
 switch (state) {
     case ESTADO.NORMAL:
+        if (!puedo_atacar) puedo_atacar = true;
+
         if (congelado_timer > 0) {
             congelado_timer--;
             h_speed = _move * datos_personaje.spd * 0.5;
@@ -490,7 +472,7 @@ switch (state) {
             }
         }
 
-        // --- MAGIA (C + dirección) ---
+        // MAGIA
         var _hab_slot = -1;
         if (_key_magia) {
             if (_gp_ok) {
@@ -579,9 +561,7 @@ switch (state) {
         }
         break;
 
-    // ==========================================
-    // ESTADO HIDE — [FIX] usa input directo, NO depende de _key_*
-    // ==========================================
+    // ESTADO HIDE
     case ESTADO.HIDE:
         h_speed = 0; v_speed = 0;
         if (hide_timer > 0) hide_timer--;
@@ -595,7 +575,6 @@ switch (state) {
                         || keyboard_check_pressed(global.key_jump) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("Z"))
                         || keyboard_check_pressed(global.key_attack) || keyboard_check_pressed(ord("X")) || keyboard_check_pressed(ord("J"))
                         || keyboard_check_pressed(global.key_ability) || keyboard_check_pressed(ord("V")) || keyboard_check_pressed(ord("L"));
-
         if (_gp_ok) {
             _salir_hide = _salir_hide
                 || gamepad_button_check(_gp, global.pad_right) || gamepad_button_check(_gp, global.pad_left)
@@ -603,11 +582,11 @@ switch (state) {
                 || gamepad_button_check_pressed(_gp, global.pad_attack)
                 || gamepad_button_check_pressed(_gp, global.pad_ability);
         }
-
         if (_salir_hide) hide_timer = 0;
 
         if (hide_timer <= 0) {
             state = ESTADO.NORMAL;
+            puedo_atacar = true;
             sprite_index = datos_personaje.sprite_idle;
             mask_index   = datos_personaje.sprite_idle;
             habilidad_v_activa = false;
@@ -617,9 +596,7 @@ switch (state) {
         }
         break;
 
-    // ==========================================
     // ESTADO OMEGA_POWERUP
-    // ==========================================
     case ESTADO.OMEGA_POWERUP:
         h_speed = 0; v_speed = 0;
         invuln_timer = max(invuln_timer, 2);
@@ -656,9 +633,7 @@ switch (state) {
         }
         break;
 
-    // ==========================================
     // ESTADO OMEGA_JARONA
-    // ==========================================
     case ESTADO.OMEGA_JARONA:
         if (omega_timer > 0) omega_timer--;
         if (omega_timer <= datos_personaje.omega_windup_parpadeo) { omega_parpadeo_timer++; visible = ((omega_parpadeo_timer div 4) mod 2 == 0); }
@@ -708,9 +683,7 @@ switch (state) {
         }
         break;
 
-    // ==========================================
     // ESTADO OMEGA_DEFLECT
-    // ==========================================
     case ESTADO.OMEGA_DEFLECT:
         h_speed = 0; v_speed = 0;
         sprite_index = datos_personaje.omega_spr_deflect;
@@ -722,9 +695,7 @@ switch (state) {
         }
         break;
 
-    // ==========================================
     // ESTADO ATACANDO
-    // ==========================================
     case ESTADO.ATACANDO:
         if (place_meeting(x, y + 1, oFloor) || place_meeting(x, y + 1, oTvPlatform)) h_speed = lerp(h_speed, 0, 0.2);
 
@@ -750,7 +721,6 @@ switch (state) {
                     _proj.owner_inst = id;
                     _proj.damage = _dmg + atk;
                 }
-
                 mp = min(max_mp, mp + mp_por_golpe);
 
                 if (instance_exists(oNetwork)) {
@@ -760,6 +730,25 @@ switch (state) {
         } else {
             if (image_index >= image_number * 0.3 && !hitbox_creada) {
                 hitbox_creada = true;
+                
+
+	            // [FIX CRÍTICO] Asignar el sprite del efecto según el personaje
+	            var _spr_efecto = -1;
+	            if (character_id == PERSONAJE.RALSEI) _spr_efecto = sprAttackEffectRalsei;
+	            else if (character_id == PERSONAJE.NOELLE) _spr_efecto = sprAttackEffectRalsei; // Reutiliza el de Ralsei
+	            else if (character_id == PERSONAJE.KRIS) _spr_efecto = sprAttackEffectKris;
+	            else if (character_id == PERSONAJE.SUSIE) _spr_efecto = sprAttackEffectSusie;
+	            else if (character_id == PERSONAJE.FLOWERY) _spr_efecto = sprAttackEffectFlowery;
+
+	            if (_spr_efecto != -1) {
+	                var _efecto = instance_create_layer(x + (image_xscale * 20), y, "Instances", oAttackEffect);
+	                if (instance_exists(_efecto)) {
+	                    _efecto.sprite_index = _spr_efecto;
+	                    _efecto.image_xscale = image_xscale; // Para que mire en la dirección correcta
+	                    _efecto.sigue_rival  = false;
+	                }
+	            }
+
 
                 var _hitbox = instance_create_depth(x, y, depth - 1, oHitbox);
                 if (instance_exists(_hitbox)) {
@@ -803,7 +792,11 @@ switch (state) {
             }
         }
 
-        if (image_index >= image_number - 1) {
+        var _ataque_termino = (image_number > 0 && image_index >= image_number - 1)
+                           || (image_number <= 0)
+                           || (cooldown_ataque <= 0 && image_index > 30);
+
+        if (_ataque_termino) {
             state = ESTADO.NORMAL;
             hitbox_creada = false;
             puedo_atacar = true;
@@ -812,11 +805,9 @@ switch (state) {
         }
         break;
 
-    // ==========================================
     // ESTADO HABILIDAD
-    // ==========================================
     case ESTADO.HABILIDAD:
-        // --- JARONA ---
+        // JARONA
         if (habilidad_es_magica && datos_personaje.habilidades[habilidad_actual].tipo == HABILIDAD_MAGICA.JARONA) {
             var _hab_actual = datos_personaje.habilidades[habilidad_actual];
             sprite_index = _hab_actual.sprite_pray;
@@ -835,6 +826,7 @@ switch (state) {
                 }
                 if (audio_exists(sfxThrow)) audio_play_sound(sfxThrow, 10, false);
                 state = ESTADO.NORMAL;
+                puedo_atacar = true;
                 grav = 0.4;
                 habilidad_v_activa = false;
                 sprite_index = datos_personaje.sprite_idle;
@@ -867,6 +859,7 @@ switch (state) {
                 }
 
                 state = ESTADO.NORMAL;
+                puedo_atacar = true;
                 grav = 0.4;
                 habilidad_v_activa = false;
                 sprite_index = datos_personaje.sprite_idle;
@@ -877,6 +870,7 @@ switch (state) {
             }
             if ((flowery_rush_dir > 0 && x >= flowery_rush_pos_final) || (flowery_rush_dir < 0 && x <= flowery_rush_pos_final)) {
                 state = ESTADO.NORMAL;
+                puedo_atacar = true;
                 grav = 0.4;
                 habilidad_v_activa = false;
                 sprite_index = datos_personaje.sprite_idle;
@@ -887,7 +881,7 @@ switch (state) {
             break;
         }
 
-        // --- FLOWERY RUSH ---
+        // FLOWERY RUSH
         if (!habilidad_es_magica && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) {
             invuln_timer = max(invuln_timer, 2);
             if (flowery_fase == 0) {
@@ -929,6 +923,7 @@ switch (state) {
                     x += _step_x;
                 } else {
                     state = ESTADO.NORMAL;
+                    puedo_atacar = true;
                     grav = 0.4;
                     habilidad_v_activa = false;
                     sprite_index = datos_personaje.sprite_idle;
@@ -961,6 +956,7 @@ switch (state) {
                 }
                 if ((flowery_rush_dir > 0 && x >= flowery_rush_pos_final) || (flowery_rush_dir < 0 && x <= flowery_rush_pos_final)) {
                     state = ESTADO.NORMAL;
+                    puedo_atacar = true;
                     grav = 0.4;
                     habilidad_v_activa = false;
                     sprite_index = datos_personaje.sprite_idle;
@@ -974,7 +970,7 @@ switch (state) {
             break;
         }
 
-        // --- DEFENDER ---
+        // DEFENDER
         if (!habilidad_es_magica && escudo_activo) {
             h_speed = 0; v_speed = 0;
             sprite_index = datos_personaje.habilidad_sprite;
@@ -983,10 +979,22 @@ switch (state) {
                 image_index = datos_personaje.escudo_frame;
                 image_speed = 0;
             }
-            var _salir_voluntario = _key_right || _key_left || _key_jump || _key_attack || _key_dash;
+            var _salir_voluntario = keyboard_check(global.key_right) || keyboard_check(vk_right)
+                                  || keyboard_check(global.key_left)  || keyboard_check(vk_left)
+                                  || keyboard_check_pressed(global.key_jump) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("Z"))
+                                  || keyboard_check_pressed(global.key_attack) || keyboard_check_pressed(ord("X")) || keyboard_check_pressed(ord("J"))
+                                  || keyboard_check_pressed(global.key_dash) || keyboard_check_pressed(vk_shift) || keyboard_check_pressed(ord("C"));
+            if (_gp_ok) {
+                _salir_voluntario = _salir_voluntario
+                    || gamepad_button_check(_gp, global.pad_right) || gamepad_button_check(_gp, global.pad_left)
+                    || gamepad_button_check_pressed(_gp, global.pad_jump)
+                    || gamepad_button_check_pressed(_gp, global.pad_attack)
+                    || gamepad_button_check_pressed(_gp, global.pad_dash);
+            }
             if (escudo_roto) { _salir_voluntario = true; }
             if (_salir_voluntario) {
                 state = ESTADO.NORMAL;
+                puedo_atacar = true;
                 escudo_activo = false;
                 habilidad_v_activa = false;
                 sprite_index = datos_personaje.sprite_idle;
@@ -999,7 +1007,7 @@ switch (state) {
 
         if (place_meeting(x, y + 1, oFloor) || place_meeting(x, y + 1, oTvPlatform)) h_speed = lerp(h_speed, 0, 0.2);
 
-        // --- PUSHBACK ---
+        // PUSHBACK
         if (!habilidad_es_magica && datos_personaje.habilidad_tipo == HABILIDAD.PUSHBACK) {
             h_speed = 0; v_speed = 0; pushback_timer++;
             if (instance_exists(pushback_target)) {
@@ -1041,6 +1049,7 @@ switch (state) {
             }
             if (pushback_fase == 2 && pushback_timer >= 40) {
                 state = ESTADO.NORMAL;
+                puedo_atacar = true;
                 depth = depth_normal;
                 sprite_index = datos_personaje.sprite_idle;
                 image_index = 0;
@@ -1068,11 +1077,11 @@ switch (state) {
                         if (instance_exists(oNetwork)) { oNetwork.enviar_habilidad(player_index, character_id, _spawn_x, _spawn_y, (image_xscale >= 0) ? 1 : -1, false); }
                         cooldown_habilidad = datos_personaje.habilidad_cooldown;
                     }
-                } else { state = ESTADO.NORMAL; hitbox_creada = false; habilidad_ya_spawneada = false; habilidad_v_activa = false; image_speed = 1; }
+                } else { state = ESTADO.NORMAL; puedo_atacar = true; hitbox_creada = false; habilidad_ya_spawneada = false; habilidad_v_activa = false; image_speed = 1; }
             }
-            if (image_index >= image_number - 1) { state = ESTADO.NORMAL; hitbox_creada = false; habilidad_ya_spawneada = false; habilidad_v_activa = false; image_speed = 1; }
+            if (image_index >= image_number - 1) { state = ESTADO.NORMAL; puedo_atacar = true; hitbox_creada = false; habilidad_ya_spawneada = false; habilidad_v_activa = false; image_speed = 1; }
         }
-        // --- MAGIAS ---
+        // MAGIAS
         else {
             var _hab_actual = datos_personaje.habilidades[habilidad_actual];
 
@@ -1100,6 +1109,7 @@ switch (state) {
                 }
                 if (image_index >= sprite_get_number(sprite_index) - 1) {
                     state = ESTADO.NORMAL;
+                    puedo_atacar = true;
                     habilidad_actual       = -1;
                     hab_efecto_ya_aplicado = false;
                     hab_en_fase_cast       = false;
@@ -1138,6 +1148,7 @@ switch (state) {
                 }
                 if (image_index >= sprite_get_number(sprite_index) - 1) {
                     state = ESTADO.NORMAL;
+                    puedo_atacar = true;
                     habilidad_actual       = -1;
                     hab_efecto_ya_aplicado = false;
                     hab_en_fase_cast       = false;
@@ -1183,6 +1194,7 @@ switch (state) {
                     if (sprite_exists(_hab_actual.sprite_pray)) sprite_index = _hab_actual.sprite_pray;
                     if (fb_timer >= (_hab_actual.duracion_oleadas * _hab_actual.frecuencia_tick)) {
                         state = ESTADO.NORMAL;
+                        puedo_atacar = true;
                         habilidad_actual = -1;
                         hab_efecto_ya_aplicado = false;
                         hab_en_fase_cast = false;
@@ -1208,7 +1220,7 @@ switch (state) {
                     if (_curado_real > 0) { var _num = instance_create_layer(x + 20, y - 30, "Instances", oHealNumber); if (instance_exists(_num)) _num.valor = _curado_real; }
                     if (instance_exists(oNetwork)) { oNetwork.enviar_habilidad_magica(player_index, _hab_actual.tipo, x, y, hp, mp, 0, _curado_real); }
                 }
-                if (hab_en_fase_cast) { if (image_index >= sprite_get_number(sprite_index) - 1) { state = ESTADO.NORMAL; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false; } }
+                if (hab_en_fase_cast) { if (image_index >= sprite_get_number(sprite_index) - 1) { state = ESTADO.NORMAL; puedo_atacar = true; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false; } }
             }
 
             // X-SLASH
@@ -1239,7 +1251,7 @@ switch (state) {
                         if (instance_exists(oNetwork)) { oNetwork.enviar_habilidad_magica(player_index, _hab_actual.tipo, _hit_x_final, _hit_y_final, hp, mp, 3, (image_xscale >= 0) ? 1 : 0); }
                     }
                 }
-                if (image_index >= sprite_get_number(sprite_index) - 1) { xslash_ciclos++; if (xslash_ciclos >= 2) { state = ESTADO.NORMAL; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; xslash_ciclos = 0; habilidad_v_activa = false; } else image_index = 0; }
+                if (image_index >= sprite_get_number(sprite_index) - 1) { xslash_ciclos++; if (xslash_ciclos >= 2) { state = ESTADO.NORMAL; puedo_atacar = true; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; xslash_ciclos = 0; habilidad_v_activa = false; } else image_index = 0; }
             }
 
             // PIRUETTE
@@ -1252,7 +1264,7 @@ switch (state) {
                     else if (_soy_host) { var _efecto_host = irandom(8); aplicar_piruette(player_index, _efecto_host); oNetwork.enviar_piruette(player_index, _efecto_host); }
                     else { oNetwork.enviar_piruette_solicitud(player_index); }
                 }
-                if (image_index >= sprite_get_number(sprite_index) - 1) { state = ESTADO.NORMAL; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false; }
+                if (image_index >= sprite_get_number(sprite_index) - 1) { state = ESTADO.NORMAL; puedo_atacar = true; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false; }
             }
 
             // RUDE BUSTER
@@ -1268,7 +1280,7 @@ switch (state) {
                         oNetwork.enviar_habilidad_magica(player_index, _hab_actual.tipo, x, y, hp, mp, 1, 0);
                     }
                 }
-                if (image_index >= sprite_get_number(sprite_index) - 1) { state = ESTADO.NORMAL; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false; }
+                if (image_index >= sprite_get_number(sprite_index) - 1) { state = ESTADO.NORMAL; puedo_atacar = true; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false; }
             }
 
             // CHARGE BUSTER
@@ -1289,16 +1301,14 @@ switch (state) {
                             if (instance_exists(oNetwork)) { if (oNetwork.server_socket >= 0) { _shield_hit.hp -= _dmg_shield; _shield_hit.flash_timer = 12; if (_shield_hit.hp <= 0) { oNetwork.enviar_destruir_escudo(_shield_hit.x, _shield_hit.y); instance_destroy(_shield_hit); } } else if (oNetwork.socket >= 0) { oNetwork.enviar_hit_shield(_shield_hit.x, _shield_hit.y, _dmg_shield); } } else { _shield_hit.hp -= _dmg_shield; _shield_hit.flash_timer = 12; if (_shield_hit.hp <= 0) instance_destroy(_shield_hit); }
                         }
                     }
-                    state = ESTADO.NORMAL; h_speed = 0; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false;
+                    state = ESTADO.NORMAL; puedo_atacar = true; h_speed = 0; habilidad_actual = -1; hab_efecto_ya_aplicado = false; hab_en_fase_cast = false; hab_sprite_pray = -1; hab_sprite_cast = -1; image_index = 0; habilidad_v_activa = false;
                 }
             }
         }
         break;
 }
 
-// ==========================================
 // 8. JUMP RELEASE + PLATAFORMAS
-// ==========================================
 if (_key_jump_release && v_speed < 0){
     with (oTvPlatform) {
         if (place_meeting(other.x, other.y + 1, id) || position_meeting(other.x, other.y + 1, id)) {
@@ -1314,9 +1324,7 @@ if (_key_jump_release && v_speed < 0){
 
 if (state != ESTADO.OMEGA_POWERUP && state != ESTADO.OMEGA_JARONA && state != ESTADO.OMEGA_DEFLECT && fb_fase == 0) { v_speed += grav; }
 
-// ==========================================
 // 9. COLISIONES
-// ==========================================
 if (place_meeting(x + h_speed, y, oFloor) || place_meeting(x + h_speed, y, oTvPlatform)) {
     while (!place_meeting(x + sign(h_speed), y, oFloor) && !place_meeting(x + sign(h_speed), y, oTvPlatform)) x += sign(h_speed);
     h_speed = 0;
@@ -1340,9 +1348,7 @@ if (abs(h_speed_push) > 0.1) {
 if (flash_timer > 0) flash_timer--;
 if (invuln_timer > 0 && state != ESTADO.OMEGA_POWERUP && state != ESTADO.OMEGA_JARONA && state != ESTADO.OMEGA_DEFLECT) { visible = ((invuln_timer div 4) mod 2 == 0); } else if (state != ESTADO.OMEGA_JARONA) { visible = true; }
 
-// ==========================================
 // 10. ESCUDO EMPUJA ENEMIGOS
-// ==========================================
 if (state == ESTADO.HABILIDAD && escudo_activo) {
     with (oRival) {
         if (place_meeting(other.x, other.y, id)) {
@@ -1355,9 +1361,7 @@ if (state == ESTADO.HABILIDAD && escudo_activo) {
     }
 }
 
-// ==========================================
 // 11. RED: SINCRONIZAR ESTADO VISUAL
-// ==========================================
 if (instance_exists(oNetwork)) {
     if (!variable_instance_exists(id, "last_sent_spr")) { last_sent_spr = -1; last_sent_idx = -1; last_sent_xs = 0; }
     if (sprite_index != last_sent_spr || image_index != last_sent_idx || sign(image_xscale) != last_sent_xs) {
@@ -1368,9 +1372,7 @@ if (instance_exists(oNetwork)) {
     }
 }
 
-// ==========================================
 // 12. ESTADO AÉREO (RED)
-// ==========================================
 var _nuevo_estado_aereo =  0;
 if (!place_meeting(x, y + 1, oFloor) && !place_meeting(x, y + 1, oTvPlatform) && state == ESTADO.NORMAL) {
     if (v_speed < 0) _nuevo_estado_aereo = 1;
@@ -1381,9 +1383,7 @@ if (_nuevo_estado_aereo != aereo_estado_anterior) {
     if (instance_exists(oNetwork)) oNetwork.enviar_aereo(player_index, _nuevo_estado_aereo);
 }
 
-// ==========================================
 // 13. SAFETY NET
-// ==========================================
 var _es_estado_v = false;
 
 if (state == ESTADO.HABILIDAD && !habilidad_es_magica) {

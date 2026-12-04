@@ -1,24 +1,24 @@
-// ==========================================
-// oRival - CREATE
-// ==========================================
 character_id = PERSONAJE.SUSIE;
 player_slot  = 2;
 net_id       = -1;
 
 datos_personaje = obtener_datos_personaje(character_id);
 
-// --- VARIABLES QUE FALTABAN ---
 max_hp = datos_personaje.max_hp;
 hp = max_hp;
 mp = 0;
 max_mp = 100;
-// -----------------------------
 
 x_prev = x;
 y_prev = y;
 player_index = 2;
 
-// ... (el resto de tu código)
+if (variable_global_exists("my_slot")) {
+    slot_lobby = global.my_slot;
+} else {
+    slot_lobby = player_index;
+}
+slot_visual = slot_lobby;
 
 enum ESTADO_RIVAL {
     NORMAL, ATACANDO, REGENERANDO, HABILIDAD, HIDE, OMEGA_POWERUP, OMEGA_JARONA, OMEGA_DEFLECT
@@ -53,9 +53,7 @@ pushback_dir = 1;
 damage_sprite_frames = 10;
 damage_sprite_timer  = 0;
 sprite_idle_guardado = -1;
-// ... (todas tus variables existentes)
 
-// --- NUEVA VARIABLE PARA ICE SHOCK ---
 congelado_timer = 0;
 escudo_activo = false;
 escudo_roto = false;
@@ -70,6 +68,8 @@ flowery_trail_y = [];
 flowery_trail_timer = 0;
 
 recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
+    if (estado_muerte) exit; // [FIX] Ignorar daño si está muerto
+
     if (state == ESTADO_RIVAL.HABILIDAD && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) {
         exit;
     }
@@ -89,7 +89,7 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
     }
 
     if (state == ESTADO_RIVAL.REGENERANDO) exit;
-    if (invuln_timer > 0 || estado_muerte) exit;
+    if (invuln_timer > 0) exit;
 
     hp = max(0, hp - _dano);
     flash_timer  = 12;
@@ -101,6 +101,15 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
 
     if (hp <= 0 && !estado_muerte) {
         hp = 0;
+        estado_muerte = true;
+        vidas = max(0, vidas - 1);
+
+        if (vidas > 0) {
+            respawn_timer = 120;
+        } else {
+            respawn_timer = 0;
+        }
+
         if (instance_exists(oNetwork)) {
             if (oNetwork.server_socket >= 0) oNetwork.iniciar_muerte(player_index);
             else if (oNetwork.socket >= 0) oNetwork.avisar_muerte(player_index);
@@ -153,15 +162,14 @@ omega_trail_timer = 0;
 omega_hue_timer   = 0;
 magia_activa_timer = 0;
 
-// Variables para Pushback
 pushback_fase = 0;
 pushback_dir = 1;
-depth = 0; // Los rivales se dibujan por debajo del jugador local
+depth = 0; 
 depth_normal = depth;
-// ... (tus variables de rival)
 
-// Variables para Quemadura (Fire Shock)
 quemadura_timer = 0;
 quemadura_tick_timer = 0;
 quemadura_dano = 0;
 quemadura_owner = 0;
+v_speed = 0;
+grav = 0.4;

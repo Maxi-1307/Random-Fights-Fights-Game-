@@ -230,23 +230,52 @@ avisar_muerte = function(_slot) {
 
 iniciar_muerte = function(_slot) {
     if (server_socket < 0) exit;
+    
+    // --- MATAR AL JUGADOR LOCAL (HOST O CLIENTE) ---
     with (oPlayer) {
         if (player_index == _slot && !estado_muerte) {
-            vidas--; hp = 0;
-            if (vidas > 0) { estado_muerte = true; respawn_timer = 180; visible = false; h_speed = 0; v_speed = 0; h_speed_push = 0; }
-            else { estado_muerte = true; visible = false; }
+            vidas = max(0, vidas - 1); // Restar vida de forma segura
+            hp = 0;
+            estado_muerte = true;
+            mask_index = -1; // Desactivar colisiones (inmune mientras está muerto)
+            
+            if (vidas > 0) {
+                respawn_timer = 180; // 3 segundos de espera
+                visible = false;
+                h_speed = 0; 
+                v_speed = 0; 
+                h_speed_push = 0;
+            } else {
+                // 0 vidas → No respawnea nunca más
+                respawn_timer = 0;
+                visible = false;
+            }
         }
     }
+    
+    // --- MATAR AL RIVAL (JUGADOR DE RED) ---
     with (oRival) {
         if (player_index == _slot && !estado_muerte) {
-            vidas--; hp = 0;
-            if (vidas > 0) { estado_muerte = true; respawn_timer = 180; visible = false; h_speed_push = 0; }
-            else { estado_muerte = true; visible = false; }
+            vidas = max(0, vidas - 1);
+            hp = 0;
+            estado_muerte = true;
+            mask_index = -1;
+            
+            if (vidas > 0) {
+                respawn_timer = 180;
+                visible = false;
+                h_speed_push = 0;
+            } else {
+                respawn_timer = 0;
+                visible = false;
+            }
         }
     }
+    
+    // --- ENVIAR PAQUETE DE MUERTE A LOS CLIENTES ---
     var buff = buffer_create(2, buffer_fixed, 1);
     buffer_seek(buff, buffer_seek_start, 0);
-    buffer_write(buff, buffer_u8, 7);
+    buffer_write(buff, buffer_u8, 7); // ID del paquete: 7 = MUERTE
     buffer_write(buff, buffer_u8, _slot);
     for (var i = 0; i < ds_list_size(client_sockets); i++) {
         network_send_packet(ds_list_find_value(client_sockets, i), buff, buffer_tell(buff));

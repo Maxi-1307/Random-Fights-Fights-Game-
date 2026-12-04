@@ -367,22 +367,30 @@ if (_type == network_type_data) {
         var resp_slot = buffer_read(buff, buffer_u8);
         var resp_x    = buffer_read(buff, buffer_f32);
         var resp_y    = buffer_read(buff, buffer_f32);
+        
+        // [FIX] Solo respawnear si el jugador aún tiene vidas
         if (instance_exists(oPlayer) && oPlayer.player_index == resp_slot) {
-            oPlayer.x = resp_x; oPlayer.y = resp_y; oPlayer.hp = oPlayer.max_hp; oPlayer.mp = 0;
-            oPlayer.estado_muerte = false; oPlayer.invuln_timer = 60; oPlayer.visible = true;
-            oPlayer.sprite_index  = oPlayer.datos_personaje.sprite_idle;
-            oPlayer.mask_index    = oPlayer.datos_personaje.sprite_idle;
-            oPlayer.image_index   = 0; oPlayer.h_speed = 0; oPlayer.v_speed = 0; oPlayer.h_speed_push = 0;
-            oPlayer.state = ESTADO.NORMAL;
-            oPlayer.grav = 0.4;
+            if (oPlayer.vidas > 0) {
+                oPlayer.x = resp_x; oPlayer.y = resp_y; oPlayer.hp = oPlayer.max_hp; oPlayer.mp = 0;
+                oPlayer.estado_muerte = false; oPlayer.invuln_timer = 60; oPlayer.visible = true;
+                oPlayer.sprite_index  = oPlayer.datos_personaje.sprite_idle;
+                oPlayer.mask_index    = oPlayer.datos_personaje.sprite_idle; // Restaurar colisión
+                oPlayer.image_index   = 0; oPlayer.h_speed = 0; oPlayer.v_speed = 0; oPlayer.h_speed_push = 0;
+                oPlayer.state = ESTADO.NORMAL;
+                oPlayer.grav = 0.4;
+            }
         }
         if (ds_map_exists(clients_map, resp_slot)) {
             var _inst_rival = clients_map[? resp_slot];
             if (instance_exists(_inst_rival)) {
-                _inst_rival.x = resp_x; _inst_rival.y = resp_y; _inst_rival.hp = _inst_rival.max_hp; _inst_rival.mp = 0;
-                _inst_rival.estado_muerte = false; _inst_rival.invuln_timer = 60; _inst_rival.visible = true;
-                _inst_rival.sprite_index = _inst_rival.datos_personaje.sprite_idle; _inst_rival.image_index = 0; _inst_rival.h_speed_push = 0;
-                _inst_rival.state = ESTADO_RIVAL.NORMAL;
+                if (_inst_rival.vidas > 0) {
+                    _inst_rival.x = resp_x; _inst_rival.y = resp_y; _inst_rival.hp = _inst_rival.max_hp; _inst_rival.mp = 0;
+                    _inst_rival.estado_muerte = false; _inst_rival.invuln_timer = 60; _inst_rival.visible = true;
+                    _inst_rival.sprite_index = _inst_rival.datos_personaje.sprite_idle; 
+                    _inst_rival.mask_index   = _inst_rival.datos_personaje.sprite_idle; // Restaurar colisión
+                    _inst_rival.image_index = 0; _inst_rival.h_speed_push = 0;
+                    _inst_rival.state = ESTADO_RIVAL.NORMAL;
+                }
             }
         }
     }

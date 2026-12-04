@@ -16,3 +16,17 @@ view_visible[0] = true;
 en_intro = false;
 intro_cam_x = 0;
 intro_cam_y = 0;
+
+// ==========================================
+// Variables de espectador
+// ==========================================
+espectador_modo      = false;
+espectador_indice    = 0;
+espectador_target_id = noone;
+espectador_prev_left = false;
+espectador_prev_right= false;
+
+// ==========================================
+// Debug
+// ==========================================
+debug_camara = true;   // pon false para ocultar

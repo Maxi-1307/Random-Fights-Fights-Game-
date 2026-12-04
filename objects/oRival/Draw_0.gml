@@ -101,7 +101,7 @@ draw_set_halign(fa_center);
 draw_set_valign(fa_bottom);
 draw_set_color(c_black);
 draw_set_font(NumericFont);
-draw_text_transformed(_flecha_x + 1, _flecha_y - 6, "P" + string(player_index), 0.2, 0.2, 0);
+draw_text_transformed(_flecha_x + 1, _flecha_y - 6, "P" + string(slot_visual), 0.2, 0.2, 0);
 
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);

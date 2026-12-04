@@ -7,6 +7,14 @@ if (variable_global_exists("my_character")) {
     }
 }
 
+// Slot de lobby
+if (variable_global_exists("my_slot")) {
+    slot_lobby = global.my_slot;
+} else {
+    slot_lobby = player_index;
+}
+slot_visual = slot_lobby;
+
 datos_personaje = obtener_datos_personaje(character_id);
 
 atk = 0;
@@ -58,7 +66,6 @@ charge_dir   = 1;
 charge_timer = 0;
 charge_hit   = false;
 
-// Variables para la habilidad V de Flowery
 flowery_fase = 0;
 flowery_prep_timer = 0;
 flowery_velocidad_carrera = 10;
@@ -69,13 +76,11 @@ flowery_trail_x = [];
 flowery_trail_y = [];
 flowery_trail_timer = 0;
 
-// Variables para Quemadura (Fire Shock)
 quemadura_timer = 0;
 quemadura_tick_timer = 0;
 quemadura_dano = 0;
 quemadura_owner = 0;
 
-// --- VARIABLES FLOWER BLOOM ---
 fb_timer = 0;
 fb_fase = 0;
 fb_hitbox = noone;
@@ -83,21 +88,20 @@ fb_tick_timer = 0;
 fb_oleadas_hechas = 0;
 
 recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
+    // [FIX] Ignorar daño si está muerto
+    if (estado_muerte) exit;
+
     if (state == ESTADO.HABILIDAD && escudo_activo) {
         var _face_escudo = sign(image_xscale);
         var _viene_de_frente = (sign(_direccion) != _face_escudo);
-
-        if (_viene_de_frente && _dano < 40) {
-            exit;
-        } else {
+        if (_viene_de_frente && _dano < 40) exit;
+        else {
             escudo_roto = true;
             if (audio_exists(datos_personaje.habilidad_sfx_romper)) audio_play_sound(datos_personaje.habilidad_sfx_romper, 10, false);
         }
     }
 
-    if (state == ESTADO.HABILIDAD && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) {
-        exit;
-    }
+    if (state == ESTADO.HABILIDAD && datos_personaje.habilidad_tipo == HABILIDAD.FLOWERY_RUSH) exit;
 
     if (state == ESTADO.OMEGA_JARONA) {
         state               = ESTADO.OMEGA_DEFLECT;
@@ -111,10 +115,9 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
         exit;
     }
 
-    if (invuln_timer > 0 || estado_muerte) exit;
+    if (invuln_timer > 0) exit;
     if (state == ESTADO.HIDE && hide_timer > 0) exit;
     if (state == ESTADO.OMEGA_POWERUP) exit;
-
     if (state == ESTADO.OMEGA_JARONA && omega_timer > datos_personaje.omega_windup_parpadeo) exit;
 
     hp = max(0, hp - _dano);
@@ -126,6 +129,15 @@ recibir_dano = function(_dano, _direccion, _fuerza_empuje) {
 
     if (hp <= 0 && !estado_muerte) {
         hp = 0;
+        estado_muerte = true;
+        vidas = max(0, vidas - 1);
+
+        if (vidas > 0) {
+            respawn_timer = 120;
+        } else {
+            respawn_timer = 0;
+        }
+
         if (instance_exists(oNetwork)) {
             if (oNetwork.server_socket >= 0) oNetwork.iniciar_muerte(player_index);
             else if (oNetwork.socket >= 0) oNetwork.avisar_muerte(player_index);
@@ -166,9 +178,7 @@ omega_sfx_playing        = -1;
 omega_sfx_jarona_playing = -1;
 omega_sfx_fase           = 0;
 
-// ==========================================
-// [FIX] GLOBALES DE TECLADO — FALTABAN Y ROMPÍAN EL STEP
-// ==========================================
+// Globales de teclado
 if (!variable_global_exists("key_jump"))    global.key_jump    = vk_space;
 if (!variable_global_exists("key_attack"))  global.key_attack  = ord("X");
 if (!variable_global_exists("key_magic"))   global.key_magic   = ord("K");
@@ -177,9 +187,7 @@ if (!variable_global_exists("key_dash"))    global.key_dash    = vk_shift;
 if (!variable_global_exists("key_right"))   global.key_right   = vk_right;
 if (!variable_global_exists("key_left"))    global.key_left    = vk_left;
 
-// --- GLOBALES DE MANDO ---
 if (!variable_global_exists("gp_index")) global.gp_index = -1;
-
 if (!variable_global_exists("pad_jump"))    global.pad_jump = 0;
 if (!variable_global_exists("pad_attack"))  global.pad_attack = 2;
 if (!variable_global_exists("pad_magic"))   global.pad_magic = 1;
@@ -197,5 +205,4 @@ habilidad_v_activa = false;
 depth = -50;
 depth_normal = depth;
 
-// --- NUEVA VARIABLE PARA ICE SHOCK ---
 congelado_timer = 0;

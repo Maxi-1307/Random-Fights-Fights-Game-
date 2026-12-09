@@ -88,3 +88,52 @@ if (array_length(_vivos_draw) > 1) {
 
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
+// ==========================================
+// PANTALLA DE VICTORIA
+// ==========================================
+if (variable_global_exists("combate_terminado") && global.combate_terminado) {
+    var _nombre = "???";
+    with (oPlayer) {
+        if (player_index == global.ganador_slot) {
+            _nombre = datos_personaje.nombre;
+        }
+    }
+    with (oRival) {
+        if (player_index == global.ganador_slot) {
+            _nombre = datos_personaje.nombre;
+        }
+    }
+
+    if (instance_exists(oGameRuler)) {
+        for (var i = 0; i < array_length(oGameRuler.confetti); i++) {
+            var c = oGameRuler.confetti[i];
+            draw_set_color(c.color);
+            draw_rectangle(c.x, c.y, c.x + c.size, c.y + c.size * 0.6, false);
+        }
+    }
+
+    draw_set_alpha(0.5);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, display_get_gui_width(), display_get_gui_height(), false);
+    draw_set_alpha(1);
+
+    draw_set_color(c_white);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_font(NumericFont);
+
+    var _cx = display_get_gui_width() / 2;
+    var _cy = display_get_gui_height() / 2;
+
+    draw_text_transformed(_cx, _cy - 40, string_upper(_nombre) + " " +  "WINS!", 1, 1, 0);
+
+    if (instance_exists(oGameRuler) && oGameRuler.fade_radius > 0) {
+        draw_set_alpha(0.8);
+        draw_set_color(c_black);
+        draw_circle(_cx, _cy, oGameRuler.fade_radius, false);
+        draw_set_alpha(1);
+    }
+
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}

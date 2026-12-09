@@ -14,6 +14,7 @@ client_sockets = ds_list_create();
 socket_to_slot = ds_map_create();
 clients_map = ds_map_create();
 
+// [FIX] Cargar sockets y datos de globales (vienen del lobby)
 if (variable_global_exists("game_server") && global.game_server >= 0) {
     server_socket = global.game_server;
     is_host = true;
@@ -41,12 +42,21 @@ if (is_host) {
     }
 }
 
+// [FIX] Resetear variables de victoria al iniciar combate
+global.combate_terminado = false;
+global.ganador_slot = -1;
+
 sync_timer = 0;
 shield_sync_timer = 0;
 pos_sync_timer = 0;
 sprite_sync_timer = 0;
 host_desconectado = false;
 jugadores_creados = false;
+
+// =========================================================================
+// FUNCIONES DE RED (sin cambios, las de siempre)
+// =========================================================================
+// ... (aquí van todas las funciones: enviar_ataque, enviar_proyectil, etc.)
 
 // =========================================================================
 // FUNCIONES DE RED

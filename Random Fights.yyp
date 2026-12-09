@@ -164,6 +164,7 @@
     {"id":{"name":"sfxSusieLaugh","path":"sounds/sfxSusieLaugh/sfxSusieLaugh.yy",},},
     {"id":{"name":"sfxSwing","path":"sounds/sfxSwing/sfxSwing.yy",},},
     {"id":{"name":"sfxThrow","path":"sounds/sfxThrow/sfxThrow.yy",},},
+    {"id":{"name":"sfxVictory","path":"sounds/sfxVictory/sfxVictory.yy",},},
     {"id":{"name":"sfxWindPetals","path":"sounds/sfxWindPetals/sfxWindPetals.yy",},},
     {"id":{"name":"sfxXSlash","path":"sounds/sfxXSlash/sfxXSlash.yy",},},
     {"id":{"name":"snd_CyberField","path":"sounds/snd_CyberField/snd_CyberField.yy",},},

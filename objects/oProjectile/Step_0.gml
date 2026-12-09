@@ -34,8 +34,8 @@ if (instance_exists(_rival) && _rival.player_index != owner_slot) {
     
     // 2. Crear efecto visual (solo para Ralsei y Noelle en ataque básico)
     var _spr_efecto = -1;
-    if (owner_slot == 2) _spr_efecto = sprAttackEffect_Ralsei; // Slot 2 = Ralsei
-    else if (owner_slot == 3) _spr_efecto = sprAttackEffect_Noelle; // Slot 3 = Noelle
+    if (owner_slot == 2) _spr_efecto = sprAttackEffectRalsei; // Slot 2 = Ralsei
+    else if (owner_slot == 3) _spr_efecto = sprAttackEffectRalsei; // Slot 3 = Noelle
     
     if (_spr_efecto != -1) {
         var _efecto = instance_create_layer(_rival.x, _rival.y - 20, "Instances", oAttackEffect);

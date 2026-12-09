@@ -35,6 +35,7 @@
     {"name":"inst_2111CC56","path":"rooms/Dark_Sanctuary/Dark_Sanctuary.yy",},
     {"name":"inst_59B36362","path":"rooms/Dark_Sanctuary/Dark_Sanctuary.yy",},
     {"name":"inst_35A36432","path":"rooms/Dark_Sanctuary/Dark_Sanctuary.yy",},
+    {"name":"inst_2D76A3C4","path":"rooms/Dark_Sanctuary/Dark_Sanctuary.yy",},
   ],
   "isDnd":false,
   "layers":[
@@ -77,6 +78,7 @@
         {"$GMRInstance":"v4","%Name":"inst_4A1AE91B","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_4A1AE91B","objectId":{"name":"oFloor","path":"objects/oFloor/oFloor.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":2.05,"x":809.0,"y":458.5,},
         {"$GMRInstance":"v4","%Name":"inst_2111CC56","colour":4294967295,"frozen":false,"hasCreationCode":true,"ignore":false,"imageIndex":3,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_2111CC56","objectId":{"name":"oPlayerSpawn","path":"objects/oPlayerSpawn/oPlayerSpawn.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":990.0,"y":588.0,},
         {"$GMRInstance":"v4","%Name":"inst_35A36432","colour":4294967295,"frozen":false,"hasCreationCode":true,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_35A36432","objectId":{"name":"oProfecyPanel","path":"objects/oProfecyPanel/oProfecyPanel.yy",},"previewSprite":{"name":"sprDeltaruneHeroesProfecy","path":"sprites/sprDeltaruneHeroesProfecy/sprDeltaruneHeroesProfecy.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":258.5,"y":458.5,},
+        {"$GMRInstance":"v4","%Name":"inst_2D76A3C4","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_2D76A3C4","objectId":{"name":"oGameRuler","path":"objects/oGameRuler/oGameRuler.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":100.0,"y":20.0,},
       ],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRTileLayer":"","%Name":"Tiles_1","depth":149,"effectEnabled":true,"effectType":null,"gridX":20,"gridY":20,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Tiles_1","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":39,"SerialiseWidth":64,"TileCompressedData":[
           -135,-2147483648,1,0,-64,-2147483648,-2,0,-2,-2147483648,4,0,-2147483648,0,0,-56,-2147483648,1,0,-6,

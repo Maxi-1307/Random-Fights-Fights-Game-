@@ -1496,4 +1496,28 @@ if (_type == network_type_data) {
             buffer_delete(relay_buff);
         }
     }
+    // ---------------------------------------------------------------------
+    // PAQUETE 50: FIN DE COMBATE (CLIENTES)
+    // ---------------------------------------------------------------------
+    if (packet_id == 50) {
+        var _ganador = buffer_read(buff, buffer_u8);
+        global.combate_terminado = true;
+        global.ganador_slot = _ganador;
+    }
+
+    // ---------------------------------------------------------------------
+    // PAQUETE 51: VOLVER AL LOBBY (CLIENTES)
+    // ---------------------------------------------------------------------
+    if (packet_id == 51) {
+        // [FIX] Guardar sockets en globales antes de cambiar de room
+        global.game_server = server_socket;
+        global.game_socket = socket;
+        global.game_my_slot = my_slot;
+        global.game_is_host = is_host;
+        global.game_client_sockets = client_sockets;
+        global.game_player_chars = player_chars;
+
+        room_goto(rm_lobby);
+		audio_stop_all();
+    }
 }

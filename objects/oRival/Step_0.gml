@@ -1,6 +1,25 @@
 // ==========================================
 // oRival - STEP
 // ==========================================
+
+// ==========================================
+// CONGELADO POR FIN DE COMBATE (GANADOR)
+// ==========================================
+if (variable_global_exists("combate_terminado") && global.combate_terminado) {
+    if (global.ganador_slot == player_index) {
+        h_speed = 0;
+        v_speed = 0;
+
+        if (variable_struct_exists(datos_personaje, "sprite_victory") && sprite_exists(datos_personaje.sprite_victory)) {
+            sprite_index = datos_personaje.sprite_victory;
+        } else if (variable_struct_exists(datos_personaje, "sprite_pose") && sprite_exists(datos_personaje.sprite_pose)) {
+            sprite_index = datos_personaje.sprite_pose;
+        }
+        image_index = 0;
+        image_speed = 1;
+    }
+    exit;
+}
 if (damage_sprite_timer > 0) {
     damage_sprite_timer--;
 
